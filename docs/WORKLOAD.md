@@ -1,35 +1,37 @@
 # Phase 2 Workload
 
-Proposed balanced ownership for Adam, Amira and Habiba. Confirm together before starting. Balance by implementation complexity, debugging, verification and integration, not by instruction count or number of files. All three implement RTL and test their own work.
+Three balanced parts. **Members are not assigned yet**; we decide later. Each part has one hard topic to defend in the discussion. All three write RTL and test their own work.
 
 ## Ownership
 
-| Owner | Primary RTL responsibility | Additional deliverables | Estimated relative effort |
+| Part | RTL responsibility | Additional deliverables | Hard topic |
 |---|---|---|---|
-| Adam | Fetch, PC/NextPC, IF/ID, branch decision and vector selection in EX2, global redirect/flush/hold arbitration, interrupt pending/drain/active, reset and HLT | Control-flow/interrupt directed tests; hazard and control-flow report sections | 33% |
-| Amira | Decode, opcode control unit, register file, ID/EX1, EX1 ALU/operand selection/immediate extension/D2, CCR including shadow and restore logic, EX1/EX2, forwarding and load-use detection | ALU, SWAP, flag and dependency directed tests; assembler encoding regression; datapath/control documentation | 34% |
-| Habiba | EX2 effective address, SP, address selection and memory request logic, EX2/MEM, unified M10K RAM, MEM and WB, MEM/WB, OUT register and top-level data wiring | Memory/stack tests, Quartus project and RAM initialization configuration; memory and synthesis documentation | 33% |
+| Member 1 (control flow) | Fetch, PC/NextPC, IF/ID, reset, HLT, branch decision, global redirect/flush/hold priority, external interrupt pending/drain/active | Control-flow and external-interrupt tests; CPI cycle-counting method | Flushing and interrupt acceptance |
+| Member 2 (datapath) | Decode, control unit, ID/EX1, ALU, operand/immediate/D2 selection, CCR and shadow CCR, EX1/EX2, forwarding, load-use detection | ALU, flag and dependency tests; shared testbench, DO scripts and waveform | Forwarding and stalls |
+| Member 3 (memory and system) | Register file, unified M10K RAM, SP, EX2 addressing, INT/CALL/RET/RTI stack and vector sequence, EX2/MEM, MEM, WB, OUT, top-level wiring | Memory and stack tests; Quartus project and RAM initialization | RAM timing and interrupt entry/return |
 
-These percentages are planning estimates, not measured hours. Reassess after M1 and M3; transfer verification or integration tasks if actual effort differs. Do not count already existing assembler/package as new implementation credit.
+The balance is an estimate, not measured hours. Reassess after M1 and M3 and move tasks if one part is heavier.
 
 ## File boundaries and coordination
 
-- Adam owns `rtl/fetch/`, the branch/vector component(s) in `rtl/execute2/`, and global control/interrupt component(s) in `rtl/top/`.
-- Amira owns `rtl/decode/`, `rtl/execute1/` and `rtl/hazards/` (forwarding and load-use request). The global arbiter owned by Adam decides priority over stall requests. Amira implements CCR storage and priority using Adam's redirect/interrupt/restore signals.
-- Habiba owns memory/stack component(s) and EX2/MEM in `rtl/execute2/`, `rtl/memory/`, `rtl/writeback/`, and top-level `cpu.vhd` integration. Adam and Habiba agree EX2 and top interfaces at M0; do not edit each other's files independently. Split EX2 into separate branch/vector and address/stack files, or agree a single wrapper owner. Only one RAM instance.
-- All three approve `rtl/common/cpu_pkg.vhd`, pipeline interface widths, port names, reset and clock semantics before coding. Habiba integrates agreed interfaces; each owner fixes their own integration failures. Shared changes require coordination.
+- Member 1: `rtl/fetch/`, the branch component in `rtl/execute2/`, global control and interrupt acceptance in `rtl/top/`.
+- Member 2: `rtl/decode/` (except the register file), `rtl/execute1/`, `rtl/hazards/`, `sim/`.
+- Member 3: the register file in `rtl/decode/`, stack/address components and EX2/MEM in `rtl/execute2/`, `rtl/memory/`, `rtl/writeback/`, `quartus/`, and top-level `cpu.vhd`.
+- Use separate files where two members share a folder. Only one RAM instance.
+- Members 1 and 3 agree the interrupt, CALL/RET and EX2 signals before coding. Member 1 decides priority over stall requests from Member 2.
+- All three approve `rtl/common/cpu_pkg.vhd`, pipeline widths, port names, reset and clock semantics before coding.
 
-## Verification and submission ownership
+## Verification and submission
 
-| Task | Lead | Review/support |
+| Task | Lead | Support |
 |---|---|---|
-| Shared testbench, compile/run DO scripts and clean waveform | Adam | Amira and Habiba supply stage signals and tests |
-| Official tests, assembler regression and directed arithmetic/hazard tests | Amira | Adam checks control cases; Habiba checks memory cases |
-| Quartus project, RAM inference and programming file | Habiba | Everyone runs agreed static build and investigates their own area costs |
-| CPI measurement and performance log | Adam (cycle/trace method), Amira (instruction-count and regression checks), Habiba (synthesis records) | Joint sign-off |
-| Phase 2 report | Each writes their own architecture changes, hazards and test evidence | Joint final editing and review |
+| Testbench, DO scripts, waveform | Member 2 | Others supply signals and tests |
+| Official tests and assembler regression | Member 2 | Members 1 and 3 check their cases |
+| Quartus, RAM inference, programming file | Member 3 | Everyone investigates their own area cost |
+| CPI measurement and performance log | Member 1 | Member 3 records synthesis results |
+| Phase 2 report | Each writes their own part | Joint review |
 
-Every owner contributes directed tests and expected outcomes, runs them when tools are available, and reviews one teammate's changes. No one is solely responsible for testing, reporting or all integration debugging. If the testbench/Quartus workload becomes larger than expected, redistribute tasks rather than silently overloading one member.
+Before the discussion, each member walks the other two through their part.
 
 ## Milestones
 

@@ -51,7 +51,7 @@ quartus/reports/             # retained Flow Summary screenshots/evidence
 docs/                       # sources, workload, changes, hazards, performance
 ```
 
-Stage directories are placeholders, not a requirement to make every mux or adder a separate entity. Agree which stage owns each pipeline register; the placement above is suggested. RAM is instantiated exactly once and shared by IF and EX2/MEM; do not duplicate it in stage wrappers. Centralize global control arbitration, with local datapath controls traveling alongside instructions. Workload owner assignments are in [WORKLOAD.md](docs/WORKLOAD.md). Adam owns global control, Amira owns decode/EX1/data hazards, and Habiba owns memory/stack/WB and top-level wiring; EX2 and top-level file boundaries are agreed at M0. Package and shared interface changes require coordination. Keep official tests at existing paths so assembler commands do not break.
+Stage directories are placeholders, not a requirement to make every mux or adder a separate entity. Agree which stage owns each pipeline register; the placement above is suggested. RAM is instantiated exactly once and shared by IF and EX2/MEM; do not duplicate it in stage wrappers. Centralize global control arbitration, with local datapath controls traveling alongside instructions. Workload owner assignments are in [WORKLOAD.md](docs/WORKLOAD.md). Member 1 owns control flow, Member 2 decode/EX1/data hazards, and Member 3 register file, memory/stack/WB and top-level wiring; names are not assigned yet. Package and shared interface changes require coordination. Keep official tests at existing paths so assembler commands do not break.
 
 ## 3. Non-negotiable architecture and timing
 
