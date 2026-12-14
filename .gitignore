@@ -1,0 +1,35 @@
+# Quartus
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+*.qws
+*.rpt
+*.summary
+*.smsg
+*.done
+*.sof
+*.pof
+*.jdi
+*.sld
+*.pin
+*.bak
+# ModelSim
+work/
+transcript
+*.wlf
+*.vstf
+*.qdb
+*.qpg
+*.qtl
+modelsim.ini
+# Python and generated memory images
+__pycache__/
+*.pyc
+*.mem
+*.mif
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
