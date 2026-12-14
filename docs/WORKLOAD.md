@@ -14,6 +14,8 @@ The balance is an estimate, not measured hours. Reassess after M1 and M3 and mov
 
 ## File boundaries and coordination
 
+Shared signals and how to work in parallel: [INTERFACES.md](INTERFACES.md).
+
 - Member 1: `rtl/fetch/`, the branch component in `rtl/execute2/`, global control and interrupt acceptance in `rtl/top/`.
 - Member 2: `rtl/decode/` (except the register file), `rtl/execute1/`, `rtl/hazards/`, `sim/`.
 - Member 3: the register file in `rtl/decode/`, stack/address components and EX2/MEM in `rtl/execute2/`, `rtl/memory/`, `rtl/writeback/`, `quartus/`, and top-level `cpu.vhd`.
