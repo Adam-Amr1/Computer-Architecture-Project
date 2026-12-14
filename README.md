@@ -11,13 +11,12 @@ Use the actual checked-out repository, not assumptions about a previous version.
 | Source | Purpose |
 |---|---|
 | [Project specification](docs/project_specification.pdf) | Mandatory ISA, stages, deliverables, toolchain and grading (pp. 1–5). |
-| [Latest supplied Q&A](docs/project_QA.pdf) | Clarifications Q1–51; Q52 is unanswered. Overrides conflicting wording in the original specification. |
-| [TA announcement](docs/TA_announcement.md) | Ranking now balances resources and CPI; resources remain primary. |
+| [TA clarifications](#10-ta-announcement-and-qa-clarifications) | Announcement and Q&A, section 10. Override conflicting wording in the specification. |
 | [Submitted Phase 1 report](docs/phase1_report.pdf) | Team baseline, exact encoding, schematic p. 8, pipeline pp. 11–13, controls pp. 13–17, hazards pp. 18–19, expected tests pp. 19–21. |
 | [Workload](docs/WORKLOAD.md) | Balanced component ownership, verification responsibilities and integration milestones; confirm assignments together before editing shared files. |
 | [Expected test results](tests/expected/results.md) | Architectural reference, not simulation evidence. |
 
-**Precedence:** mandatory specification as clarified by the latest supplied TA Q&A and announcement > approved team design changes > submitted Phase 1 design > current implementation. Report any contradiction instead of silently changing ISA or architecture. Phase 1 changes are permitted if justified and documented (spec p. 5). Do not invent answers to unanswered questions (e.g. Q52 on OUT timing) or a ranking formula.
+**Precedence:** mandatory specification as clarified by the TA announcement and Q&A (section 10) > approved team design changes > submitted Phase 1 design > current implementation. Report any contradiction instead of silently changing ISA or architecture. Phase 1 changes are permitted if justified and documented (spec p. 5). Do not invent answers to unanswered questions (e.g. Q52 on OUT timing) or a ranking formula.
 
 ### Development workflow and change guardrails
 
@@ -237,7 +236,7 @@ Directed cases to implement as self-checking tests (report §7.3 plus integratio
 
 ## 8. CPI and FPGA ranking — updated TA rules
 
-The announcement and Q45–51 supersede older resource-only wording (including Q26). Resource utilization remains most important; exact combined scoring formula is unknown. Measure **static-prediction build only** for both CPI and ranking. New test programs at discussion, not just samples. A few load-use, taken-branch, RET/RTI penalties are acceptable; normal independent ALU, load, store should approach throughput one per cycle. Do not confuse six-cycle instruction latency with one-per-cycle steady-state throughput.
+The TA announcement and Q45–51 (section 10) supersede older resource-only wording (including Q26). Resource utilization remains most important; exact combined scoring formula is unknown. Measure **static-prediction build only** for both CPI and ranking. New test programs at discussion, not just samples. A few load-use, taken-branch, RET/RTI penalties are acceptable; normal independent ALU, load, store should approach throughput one per cycle. Do not confuse six-cycle instruction latency with one-per-cycle steady-state throughput.
 
 **Official CPI window (Q46):** count from first clock after RESET.IN released until HLT is fetched (HLT PC address appears on instruction-memory port), not until HLT commits or last WB. Log the edge numbers, actual fetch address/enable, and HLT detection convention. A speculative wrong-path HLT must not end a test: identify the HLT that belongs to actual execution, and record its fetch edge, even if confirmed later. If cycle-boundary interpretation is disputed, show waveform and confirm with TA rather than silently choosing a different window. Continue simulation beyond measurement to verify older state commits and halt stability. Count dynamic program instructions including explicit NOPs, SWAP once, loop/handler instructions every execution; exclude bubbles/internal micro-ops and raw vector/data words (Q47). Include HLT as a stated counting convention; Q47 does not separately specify it, so confirm if needed. Internal INTR injection is not an assembly instruction; clarify denominator with TA if interrupt benchmarks are used. Simulation-only counters or trace scripts preferred to extra synthesizable area; distinguish real NOP from injected bubbles. CPI = measured cycles / dynamic instruction count. Do not use PC difference on branched programs. For multiple tests record per-test CPI; if combining, report sum cycles / sum instructions as weighted CPI, not an assumed official ranking formula.
 
@@ -258,3 +257,60 @@ Correctness -> full pipeline throughput -> measure ALMs/registers/CPI -> one cha
 - [ ] Optional dynamic prediction only if implemented, selectable and both builds tested.
 
 Team: Adam Amr, Amira Elsayed, Habiba Sayed Bedier. Proposed balanced workload and explicit cross-owner boundaries in docs/WORKLOAD.md. Use small feature branches and teammate review; protect main. Keep this README updated when approved interface or design changes occur.
+
+## 10. TA announcement and Q&A clarifications
+
+These override conflicting wording in the specification. Q numbers are the TA's and are cited elsewhere in this README.
+
+### Announcement (Phase 2 ranking)
+- The final ranking balances resource utilization and CPI, because many teams lost throughput while optimizing resources.
+- At the discussion we run test cases, record total cycles and compute average CPI.
+- Resource utilization is still the main factor, but a design that takes many cycles for simple instructions loses points.
+
+### Encoding and ISA
+| Q | Answer |
+|---|---|
+| 1, 12 | Single-word or two-word immediate instructions are both allowed; immediates are 16 bits. We use single-word. |
+| 2 | `CMP Rsrc1, Rsrc2` computes Rsrc1 - Rsrc2, updates Z, N, C and writes no register. |
+| 3, 19, 32, 51 | SHL/SHR are logical and put the last bit shifted out in C. A shift by 0 leaves C unchanged. |
+| 14, 17 | SUB/CMP: C=1 on unsigned borrow (Rsrc1 < Rsrc2). ADD/IADD/INC: C is the carry-out. |
+| 16, 18 | Memory is word addressable. Branch target mapping is our choice. |
+| 31, 36 | Only IADD sign-extends; LDM zero-extends. |
+| 33 | C is never an ALU input; only JC reads it. |
+| 35 | A taken JZ/JN/JC clears the tested flag. |
+| 38, 44 | Shift amount is the low 5 bits. `numeric_std` shifts are allowed. |
+
+### Hardware and hazards
+| Q | Answer |
+|---|---|
+| 5 | True dual-port RAM is acceptable. Fetch and Memory must see consistent data; document same-address read/write handling. |
+| 6, 27 | R0-R7 must be flip-flops (no RAM blocks) and visible in the waveform. 2-read, 2-write is allowed. |
+| 7, 15 | PC and SP stay 32 bits; the low 12 bits address memory. SP resets to 00000FFF. |
+| 8 | The LDD/STD address must be calculated in EX2. |
+| 9 | Resolving JMP/CALL in ID is an allowed, documented optimization. JZ/JN/JC resolve in EX2. |
+| 22, 25 | Writing into program space will not be tested. |
+| 26 | SWAP may take one or several cycles but must be atomic: the next instruction sees both new values, and hazards with older and newer instructions are still handled. |
+| 29, 30 | Static prediction may be taken or not taken, hardcoded and documented. We use not taken. |
+| 28, 40 | The assembler is one-to-one: no NOP insertion, reordering or splitting. Load-use stalls are done in hardware. |
+| 41 | RAM is read on the rising edge; no falling-edge memory clock. |
+
+### Interrupts and halt
+| Q | Answer |
+|---|---|
+| 4 | Flags are saved in an internal shadow register, not on the stack, held unchanged in the handler and restored by RTI. |
+| 13, 20 | Nested or multiple interrupts are not tested. |
+| 21 | INTR is a one-cycle pulse; detect the edge or latch it as pending. |
+| 34, 39 | After HLT nothing executes and no state changes until reset; older instructions finish. Do not freeze the clock. Interrupts are ignored while halted; reset restarts from M[0]. |
+| 37 | The saved return address is the next instruction in program order (the target if an older branch is taken). Flushed instructions do not count. |
+| 42 | INTR may be ignored if HLT is already in the pipeline. |
+
+### Ranking, prediction and CPI
+| Q | Answer |
+|---|---|
+| 10 | Resource ranking has 5 ranks, each 1 mark below the previous; with 25 teams, 5 teams per rank. |
+| 43 | Dynamic prediction bonus: predicting from the instruction word leaving memory counts as in fetch; no BTB needed. A 2-bit counter table is fine. The static build must stay selectable, and mispredictions flush in EX2. |
+| 45, 50 | No exact formula yet; resources come first. RET/RTI, taken jumps and load-use may cost a few cycles; ALU, load and store should run at about 1 CPI. |
+| 46 | Cycles run from the first clock after reset release until HLT is fetched. |
+| 47 | SWAP counts once; NOPs count; loop and handler instructions count every time; bubbles and micro-ops do not. |
+| 48, 49 | CPI is measured on new test programs, on the static-prediction build only. |
+| 52 | **Unanswered:** should OUT.PORT hold its value or last one cycle? We hold it. |
