@@ -25,6 +25,7 @@ end entity;
 architecture rtl of datapath is
     signal d : ctrl_t;
     signal ra, rb : reg_id_t;
+    -- x holds the current EX1 instruction, y holds the previous EX1 result.
     signal x : id_ex1_t;
     signal y : ex1_ex2_t;
     signal blocked : std_logic;
@@ -75,6 +76,7 @@ begin
             if rst = '1' or flush_ex1_ex2 = '1' then
                 y <= EX1_EX2_NOP;
             else
+                -- Keep EX2, MEM and WB controls only. A zero control is a bubble.
                 next_ctrl := x.ctrl;
                 next_ctrl.alu_op := ALU_PASS_A;
                 next_ctrl.b_sel := "00";
@@ -85,6 +87,7 @@ begin
                 y.ctrl <= next_ctrl;
                 y.result <= result;
                 y.rd <= x.rd;
+                -- SWAP writes A to Rd and the old B value to Ra.
                 y.rd2 <= x.ra;
                 y.imm <= x.imm;
                 if x.ctrl.d2_sel = '1' then y.d2 <= x.npc;
@@ -108,6 +111,7 @@ begin
             elsif flag_save = '1' then
                 shadow <= current;
             elsif flag_kill = '0' and flush_ex1_ex2 = '0' then
+                -- Only the low five shift bits count. A zero shift preserves C.
                 mask := x.ctrl.flag_en;
                 if (x.ctrl.alu_op = ALU_SHL or x.ctrl.alu_op = ALU_SHR)
                    and x.imm(4 downto 0) = "00000" then
