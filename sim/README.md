@@ -21,17 +21,29 @@ python assembler/assembler.py tests/programs/test2.asm -o test2.mem
 python assembler/assembler.py tests/programs/directed/datapath.asm -o datapath.mem
 ```
 
-In the ModelSim transcript from the same directory, run one case per session.
+On Windows use `py` if `python` is unavailable. Run the following commands
+from the repository root in the ModelSim Transcript. Start with no design loaded.
+Scenarios 0 and 3 add the debug signals before time advances so their history
+is visible without a restart. Scenarios 1 and 2 show the short waveform.
 
 ```tcl
 do sim/do/run.do test1.mem 1
-do sim/do/debug.do
+quit -sim
+do sim/do/run.do test2.mem 2
+quit -sim
+do sim/do/run.do datapath.mem 3
+quit -sim
+do sim/do/controls.do
+quit -sim
+do sim/do/hazards.do
 ```
 
-Use `test2.mem 2` or `datapath.mem 3` for the other cases. Scenario 0 accepts
-another straight-line .mem image ending in HLT and skips the final comparisons.
-For the separate control tests run `do sim/do/compile.do`, then
-`vsim work.tb_controls`, then `run -all`. ModelSim execution is still pending.
+Use `do sim/do/run.do custom.mem 0` for a straight-line image ending in HLT
+without final state comparisons. For checked runs, inspect the Transcript for
+assertion failures and the matching PASS message. The expected messages for
+the last three cases are `PASS datapath datapath.mem stalls=5`, `PASS controls`
+and `PASS hazards`. See [test evidence](../docs/member2-report.md).
+The revised DO scripts and the new hazards bench still need a ModelSim run.
 
 ## CPU integration
 
@@ -51,3 +63,17 @@ For the separate control tests run `do sim/do/compile.do`, then
   in a separate bench. Connect its actual signals to the waveform including
   INTR, add interrupt pulses and control-flow tests, and rerun both samples.
   These isolated results cannot establish CPU correctness, CPI or FPGA usage.
+
+### First joint checks
+
+1. Confirm Member 1 overrides stall on an older redirect. Decode's stall
+   request is combinational and may still be high on a discarded instruction.
+   Assert both flush inputs for a taken EX2 branch. Verify a younger SETC
+   and store leave flags and memory unchanged.
+2. Confirm Member 3 writes the register file on falling edges. Keep both
+   destinations, enables and D2 through write-back for SWAP. Drive mem_to_reg
+   through EX2/MEM and supply loaded data on mem_wb.wb_data.
+3. Run the three images against real RAM starting from M[0]. Check stalls of
+   2, 1, 0 and 2 for the directed consumers and confirm OUT after older writes
+   finish. Then check CALL/RET and each interrupt vector with an RTI that
+   restores flags. Member 1 should record CPI separately from simulation time.

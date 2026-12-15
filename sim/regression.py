@@ -16,6 +16,7 @@ rtl/hazards/data_hazards.vhd
 rtl/execute1/alu.vhd
 rtl/execute1/datapath.vhd
 sim/tb/tb_controls.vhd
+sim/tb/tb_hazards.vhd
 sim/tb/tb_datapath.vhd
 """.split()
 
@@ -48,7 +49,8 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         opts = ["--std=93", "--workdir=" + folder]
         run("ghdl", "-a", *opts, *SOURCES)
-        run("ghdl", "-r", *opts, "tb_controls", "--assert-level=error")
+        for bench in ("tb_controls", "tb_hazards"):
+            run("ghdl", "-r", *opts, bench, "--assert-level=error")
         for case, name in enumerate(["test1", "test2", "directed/datapath"], 1):
             program = ROOT / "tests/programs" / (name + ".asm")
             image = Path(folder) / (program.stem + ".mem")
