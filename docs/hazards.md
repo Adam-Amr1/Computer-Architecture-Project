@@ -18,3 +18,12 @@ sources against registered LDD/POP destinations in ID/EX1 and EX1/EX2.
 The datapath inserts a bubble while Fetch must hold the consumer. As in
 Phase 1, an older pending load can still cause a conservative stall when
 a newer writer targets the same register. See `sim/README.md` for tests.
+
+## Member 3 implementation
+
+Port A reads the previous word on a simultaneous port B write to the same
+address in RTL. A subsequent load sees the new word. Reset preserves RAM.
+An older MEM return must drive flush_ex2_mem to cancel the younger B access,
+SP update and EX2/MEM record. Older WB operations still commit. Both SWAP
+destinations reach the register file on the same falling edge.
+See [Member 3 tests](member3-report.md) for coverage and FPGA checks.
