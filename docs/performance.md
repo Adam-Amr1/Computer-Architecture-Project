@@ -10,3 +10,8 @@ Cycles: first clock after reset release through fetch of actual HLT (Q46), not W
 | Not implemented | test2 | — | — | — | — | — | — | 13 (expected) | — |
 
 Record tool versions, commands, configuration, waveform and Flow Summary evidence for each measured row. If pooling tests, sum cycles / sum dynamic instructions; this is not a known official ranking formula. Independent simple instructions should approach one per cycle; avoid multicycle serialization (Q50).
+## Member 3 simulation
+
+ModelSim 10.5b on 2026-12-17 measured 0, 0, 5 and 2 data stalls for test1,
+test2, datapath and stack respectively. The [test driver](member3-report.md)
+substitutes for fetch, so CPU CPI and synthesis results remain open.
