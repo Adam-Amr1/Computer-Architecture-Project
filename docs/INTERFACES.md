@@ -44,5 +44,5 @@ Records are in [`rtl/common/cpu_pkg.vhd`](../rtl/common/cpu_pkg.vhd). Once appro
 ## Order
 1. M0 (together): approve this file and the package.
 2. Each member builds and unit-tests their part on a `feat/` branch.
-3. Member 3 keeps `cpu.vhd` compiling with tied-off signals for missing parts.
+3. `cpu` connects the real controller to `cpu_core`. The isolated Member 3 bench can still drive the core independently.
 4. Merge small pieces often, following the milestones in [WORKLOAD](WORKLOAD.md).

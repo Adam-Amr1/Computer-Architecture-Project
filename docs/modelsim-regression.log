@@ -1,0 +1,440 @@
+Reading <modelsim>/tcl/vsim/pref.tcl
+
+# 10.5b
+
+# do ../do/integration.do
+# <project>
+# Model Technology ModelSim - Intel FPGA Edition vmap 10.5b Lib Mapping Utility 2016.10 Oct  5 2016
+# vmap work work 
+# Modifying modelsim.ini
+# filefa9ca78
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:47 on Dec 17,2026
+# vcom -93 <project>/quartus/../rtl/common/cpu_pkg.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Compiling package cpu_pkg
+# End time: 21:24:47 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:47 on Dec 17,2026
+# vcom -93 <project>/quartus/../rtl/decode/decoder.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity decoder
+# -- Compiling architecture rtl of decoder
+# End time: 21:24:48 on Dec 17,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:48 on Dec 17,2026
+# vcom -93 <project>/quartus/../rtl/hazards/data_hazards.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity data_hazards
+# -- Compiling architecture rtl of data_hazards
+# End time: 21:24:48 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:48 on Dec 17,2026
+# vcom -93 <project>/quartus/../rtl/execute1/alu.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity alu
+# -- Compiling architecture rtl of alu
+# End time: 21:24:48 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:48 on Dec 17,2026
+# vcom -93 <project>/quartus/../rtl/execute1/datapath.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity datapath
+# -- Compiling architecture rtl of datapath
+# -- Loading entity decoder
+# -- Loading entity data_hazards
+# -- Loading entity alu
+# End time: 21:24:48 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:48 on Dec 17,2026
+# vcom -93 <project>/quartus/../rtl/decode/register_file.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity register_file
+# -- Compiling architecture rtl of register_file
+# End time: 21:24:48 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:48 on Dec 17,2026
+# vcom -93 <project>/quartus/../rtl/memory/unified_ram.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity unified_ram
+# -- Compiling architecture rtl of unified_ram
+# End time: 21:24:48 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:48 on Dec 17,2026
+# vcom -93 <project>/quartus/../rtl/execute2/memory_stage.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity memory_stage
+# -- Compiling architecture rtl of memory_stage
+# -- Loading entity unified_ram
+# End time: 21:24:48 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:48 on Dec 17,2026
+# vcom -93 <project>/quartus/../rtl/writeback/writeback.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity writeback
+# -- Compiling architecture rtl of writeback
+# End time: 21:24:48 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:48 on Dec 17,2026
+# vcom -93 <project>/quartus/../rtl/top/cpu.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity cpu_core
+# -- Compiling architecture rtl of cpu_core
+# -- Loading entity register_file
+# -- Loading entity datapath
+# -- Loading entity memory_stage
+# -- Loading entity writeback
+# -- Compiling entity cpu
+# -- Compiling architecture rtl of cpu
+# -- Loading entity cpu_core
+# End time: 21:24:48 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# 2
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:48 on Dec 17,2026
+# vcom -93 ../tb/tb_controls.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity tb_controls
+# -- Compiling architecture test of tb_controls
+# -- Loading entity datapath
+# End time: 21:24:48 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:49 on Dec 17,2026
+# vcom -93 ../tb/tb_hazards.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package cpu_pkg
+# -- Compiling entity tb_hazards
+# -- Compiling architecture test of tb_hazards
+# -- Loading package NUMERIC_STD
+# -- Loading entity data_hazards
+# End time: 21:24:49 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:49 on Dec 17,2026
+# vcom -93 ../tb/tb_datapath.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity tb_datapath
+# -- Compiling architecture test of tb_datapath
+# -- Loading entity datapath
+# End time: 21:24:49 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:49 on Dec 17,2026
+# vcom -93 ../tb/tb_member3.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity tb_member3
+# -- Compiling architecture test of tb_member3
+# -- Loading entity cpu_core
+# End time: 21:24:49 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Model Technology ModelSim - Intel FPGA Edition vcom 10.5b Compiler 2016.10 Oct  5 2016
+# Start time: 21:24:49 on Dec 17,2026
+# vcom -93 ../tb/tb_memory_edges.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package cpu_pkg
+# -- Compiling entity tb_memory_edges
+# -- Compiling architecture test of tb_memory_edges
+# -- Loading entity memory_stage
+# -- Loading entity register_file
+# End time: 21:24:49 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim work.tb_controls 
+# Start time: 21:24:49 on Dec 17,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.cpu_pkg
+# Loading work.tb_controls(test)
+# Loading work.datapath(rtl)
+# Loading work.decoder(rtl)
+# Loading work.data_hazards(rtl)
+# Loading work.alu(rtl)
+# ** Note: PASS controls
+#    Time: 500 ns  Iteration: 0  Instance: /tb_controls
+# End time: 21:24:49 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim work.tb_hazards 
+# Start time: 21:24:49 on Dec 17,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading work.cpu_pkg
+# Loading ieee.numeric_std(body)
+# Loading work.tb_hazards(test)
+# Loading work.data_hazards(rtl)
+# ** Note: PASS hazards
+#    Time: 12 ns  Iteration: 0  Instance: /tb_hazards
+# End time: 21:24:50 on Dec 17,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim work.tb_memory_edges 
+# Start time: 21:24:50 on Dec 17,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.cpu_pkg
+# Loading work.tb_memory_edges(test)
+# Loading work.memory_stage(rtl)
+# Loading work.unified_ram(rtl)
+# Loading work.register_file(rtl)
+# PASS memory edges
+# End time: 21:24:50 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim work.tb_datapath -gscenario=1 -gimage_file=test1.mem 
+# Start time: 21:24:50 on Dec 17,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.cpu_pkg
+# Loading work.tb_datapath(test)
+# Loading work.datapath(rtl)
+# Loading work.decoder(rtl)
+# Loading work.data_hazards(rtl)
+# Loading work.alu(rtl)
+# ** Note: PASS datapath test1.mem stalls=0
+#    Time: 161 ns  Iteration: 0  Instance: /tb_datapath
+# End time: 21:24:50 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim work.tb_datapath -gscenario=2 -gimage_file=test2.mem 
+# Start time: 21:24:50 on Dec 17,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.cpu_pkg
+# Loading work.tb_datapath(test)
+# Loading work.datapath(rtl)
+# Loading work.decoder(rtl)
+# Loading work.data_hazards(rtl)
+# Loading work.alu(rtl)
+# ** Note: PASS datapath test2.mem stalls=0
+#    Time: 181 ns  Iteration: 0  Instance: /tb_datapath
+# End time: 21:24:51 on Dec 17,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim work.tb_datapath -gscenario=3 -gimage_file=datapath.mem 
+# Start time: 21:24:51 on Dec 17,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.cpu_pkg
+# Loading work.tb_datapath(test)
+# Loading work.datapath(rtl)
+# Loading work.decoder(rtl)
+# Loading work.data_hazards(rtl)
+# Loading work.alu(rtl)
+# ** Note: PASS datapath datapath.mem stalls=5
+#    Time: 391 ns  Iteration: 0  Instance: /tb_datapath
+# End time: 21:24:52 on Dec 17,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim -voptargs="+acc" work.tb_member3 -gscenario=1 
+# Start time: 21:24:52 on Dec 17,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.cpu_pkg
+# Loading work.tb_member3(test)
+# Loading work.cpu_core(rtl)
+# Loading work.register_file(rtl)
+# Loading work.datapath(rtl)
+# Loading work.decoder(rtl)
+# Loading work.data_hazards(rtl)
+# Loading work.alu(rtl)
+# Loading work.memory_stage(rtl)
+# Loading work.unified_ram(rtl)
+# Loading work.writeback(rtl)
+# PASS isolated test1
+# End time: 21:24:52 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim -voptargs="+acc" work.tb_member3 -gscenario=2 
+# Start time: 21:24:52 on Dec 17,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.cpu_pkg
+# Loading work.tb_member3(test)
+# Loading work.cpu_core(rtl)
+# Loading work.register_file(rtl)
+# Loading work.datapath(rtl)
+# Loading work.decoder(rtl)
+# Loading work.data_hazards(rtl)
+# Loading work.alu(rtl)
+# Loading work.memory_stage(rtl)
+# Loading work.unified_ram(rtl)
+# Loading work.writeback(rtl)
+# PASS isolated test2
+# End time: 21:24:53 on Dec 17,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim -voptargs="+acc" work.tb_member3 -gscenario=3 
+# Start time: 21:24:53 on Dec 17,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.cpu_pkg
+# Loading work.tb_member3(test)
+# Loading work.cpu_core(rtl)
+# Loading work.register_file(rtl)
+# Loading work.datapath(rtl)
+# Loading work.decoder(rtl)
+# Loading work.data_hazards(rtl)
+# Loading work.alu(rtl)
+# Loading work.memory_stage(rtl)
+# Loading work.unified_ram(rtl)
+# Loading work.writeback(rtl)
+# PASS isolated datapath
+# End time: 21:24:53 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim -voptargs="+acc" work.tb_member3 -gscenario=4 
+# Start time: 21:24:53 on Dec 17,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.cpu_pkg
+# Loading work.tb_member3(test)
+# Loading work.cpu_core(rtl)
+# Loading work.register_file(rtl)
+# Loading work.datapath(rtl)
+# Loading work.decoder(rtl)
+# Loading work.data_hazards(rtl)
+# Loading work.alu(rtl)
+# Loading work.memory_stage(rtl)
+# Loading work.unified_ram(rtl)
+# Loading work.writeback(rtl)
+# PASS isolated stack
+# End time: 21:24:53 on Dec 17,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim -voptargs="+acc" work.cpu 
+# Start time: 21:24:53 on Dec 17,2026
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading work.cpu_pkg
+# Loading work.cpu(rtl)
+# Loading work.cpu_core(rtl)
+# Loading work.register_file(rtl)
+# Loading work.datapath(rtl)
+# Loading work.decoder(rtl)
+# Loading work.data_hazards(rtl)
+# Loading work.alu(rtl)
+# Loading work.memory_stage(rtl)
+# Loading work.unified_ram(rtl)
+# Loading work.writeback(rtl)
+# PASS CPU test1 cycles=12 instructions=11 stalls=0 interrupts=0
+# PASS CPU test2 cycles=14 instructions=13 stalls=0 interrupts=0
+# PASS CPU datapath cycles=35 instructions=29 stalls=5 interrupts=0
+# PASS CPU stack cycles=60 instructions=20 stalls=2 interrupts=1
+# PASS CPU branches cycles=48 instructions=26 stalls=0 interrupts=0
+# PASS CPU flush cycles=26 instructions=12 stalls=0 interrupts=0
+# PASS CPU loads cycles=10 instructions=7 stalls=2 interrupts=0
+# PASS CPU flags cycles=20 instructions=10 stalls=0 interrupts=0
+# PASS CPU irq-0 cycles=52 instructions=23 stalls=2 interrupts=0
+# PASS CPU irq-2 cycles=68 instructions=25 stalls=2 interrupts=1
+# PASS CPU irq-6 cycles=68 instructions=25 stalls=2 interrupts=1
+# PASS CPU irq-11 cycles=68 instructions=25 stalls=2 interrupts=1
+# PASS CPU irq-14 cycles=68 instructions=25 stalls=2 interrupts=1
+# PASS CPU irq-19 cycles=68 instructions=25 stalls=2 interrupts=1
+# PASS CPU irq-22 cycles=68 instructions=25 stalls=2 interrupts=1
+# PASS CPU irq-25 cycles=68 instructions=25 stalls=2 interrupts=1
+# PASS CPU irq-26 cycles=68 instructions=25 stalls=2 interrupts=1
+# PASS CPU irq-30 cycles=68 instructions=25 stalls=2 interrupts=1
+# PASS CPU irq-32 cycles=68 instructions=25 stalls=2 interrupts=1
+# PASS CPU irq-36 cycles=52 instructions=23 stalls=2 interrupts=0
+# PASS CPU irq-53 cycles=52 instructions=23 stalls=2 interrupts=0
+# PASS CPU irq-65 cycles=52 instructions=23 stalls=2 interrupts=0
+# PASS CPU halt cycles=6 instructions=5 stalls=0 interrupts=0
+# PASS CPU restart cycles=6 instructions=5 stalls=0 interrupts=0
+# PASS CPU SHL0 cycles=6 instructions=5 stalls=0 interrupts=0
+# PASS CPU SHL1 cycles=6 instructions=5 stalls=0 interrupts=0
+# PASS CPU SHL31 cycles=6 instructions=5 stalls=0 interrupts=0
+# PASS CPU SHL32 cycles=6 instructions=5 stalls=0 interrupts=0
+# PASS CPU SHR0 cycles=6 instructions=5 stalls=0 interrupts=0
+# PASS CPU SHR1 cycles=6 instructions=5 stalls=0 interrupts=0
+# PASS CPU SHR31 cycles=6 instructions=5 stalls=0 interrupts=0
+# PASS CPU SHR32 cycles=6 instructions=5 stalls=0 interrupts=0
+# PASS CPU mixed0 cycles=134 instructions=130 stalls=3 interrupts=0
+# PASS CPU mixed1 cycles=136 instructions=130 stalls=5 interrupts=0
+# PASS CPU mixed2 cycles=137 instructions=130 stalls=6 interrupts=0
+# PASS CPU mixed3 cycles=146 instructions=130 stalls=15 interrupts=0
+# PASS CPU mixed4 cycles=133 instructions=130 stalls=2 interrupts=0
+# PASS CPU mixed5 cycles=138 instructions=130 stalls=7 interrupts=0
+# PASS CPU mixed6 cycles=137 instructions=130 stalls=6 interrupts=0
+# PASS CPU mixed7 cycles=145 instructions=130 stalls=14 interrupts=0
+# PASS CPU mixed8 cycles=136 instructions=130 stalls=5 interrupts=0
+# PASS CPU mixed9 cycles=139 instructions=130 stalls=8 interrupts=0
+# PASS CPU mixed10 cycles=134 instructions=130 stalls=3 interrupts=0
+# PASS CPU mixed11 cycles=136 instructions=130 stalls=5 interrupts=0
+# PASS integrated regression
+# End time: 21:25:08 on Dec 17,2026, Elapsed time: 0:00:15
+# Errors: 0, Warnings: 0

@@ -1,12 +1,12 @@
 # Phase 2 Workload
 
-Three balanced parts. **Members are not assigned yet**; we decide later. Each part has one hard topic to defend in the discussion. All three write RTL and test their own work.
+Only Member 1 is assigned. See the [team file guide](../README.md#team-file-guide) for exact files and line ranges. Each part has one hard topic to defend in the discussion. All three write RTL and test their own work.
 
 ## Ownership
 
 | Part | RTL responsibility | Additional deliverables | Hard topic |
 |---|---|---|---|
-| Member 1 (control flow) | Fetch, PC/NextPC, IF/ID, reset, HLT, branch decision, global redirect/flush/hold priority, external interrupt pending/drain/active | Control-flow and external-interrupt tests; CPI cycle-counting method | Flushing and interrupt acceptance |
+| Member 1 - Adam Amr (control flow) | Fetch, PC/NextPC, IF/ID, reset, HLT, branch decision, global redirect/flush/hold priority, external interrupt pending/drain/active | Control-flow and external-interrupt tests; CPI cycle-counting method | Flushing and interrupt acceptance |
 | Member 2 (datapath) | Decode, control unit, ID/EX1, ALU, operand/immediate/D2 selection, CCR and shadow CCR, EX1/EX2, forwarding, load-use detection | ALU, flag and dependency tests; shared testbench, DO scripts and waveform | Forwarding and stalls |
 | Member 3 (memory and system) | Register file, unified M10K RAM, SP, EX2 addressing, INT/CALL/RET/RTI stack and vector sequence, EX2/MEM, MEM, WB, OUT, top-level wiring | Memory and stack tests; Quartus project and RAM initialization | RAM timing and interrupt entry/return |
 
@@ -16,9 +16,9 @@ The balance is an estimate, not measured hours. Reassess after M1 and M3 and mov
 
 Shared signals and how to work in parallel: [INTERFACES.md](INTERFACES.md).
 
-- Member 1: `rtl/fetch/`, the branch component in `rtl/execute2/`, global control and interrupt acceptance in `rtl/top/`.
+- Member 1 owns fetch, branch resolution and global control in the cpu entity of `rtl/top/cpu.vhd`.
 - Member 2: `rtl/decode/` (except the register file), `rtl/execute1/`, `rtl/hazards/`, `sim/`.
-- Member 3: the register file in `rtl/decode/`, stack/address components and EX2/MEM in `rtl/execute2/`, `rtl/memory/`, `rtl/writeback/`, `quartus/`, and top-level `cpu.vhd`.
+- Member 3: the register file in `rtl/decode/`, stack/address components and EX2/MEM in `rtl/execute2/`, `rtl/memory/`, `rtl/writeback/`, `quartus/`, and the cpu_core wiring in `rtl/top/cpu.vhd`.
 - Use separate files where two members share a folder. Only one RAM instance.
 - Members 1 and 3 agree the interrupt, CALL/RET and EX2 signals before coding. Member 1 decides priority over stall requests from Member 2.
 - All three approve `rtl/common/cpu_pkg.vhd`, pipeline widths, port names, reset and clock semantics before coding.

@@ -1,0 +1,40 @@
+Open ArchFinal.mpf using File > Open > Project in ModelSim.
+
+MODELSIM DISCUSSION COMMANDS
+
+Run one line at a time. Each one replaces the previous simulation.
+
+do demo.do test1
+do demo.do test2
+do demo.do datapath
+do demo.do loads
+do demo.do stack
+do demo.do branches
+do demo.do irq
+do demo.do halt
+do demo.do flags
+do demo.do flush
+
+Look for PASS followed by the test name in the Transcript. The command
+checks the final registers, flags, SP, OUT, halt and interrupt state,
+instruction count, stalls, accepted interrupts and selected RAM words.
+Wait for the ModelSim prompt before starting the next test.
+
+What to show
+
+test1      Compare raw_A, forwarded_A and result at 47 ns. OUT ends at 12345678.
+test2      Check arithmetic and shifts. R3 ends at 00000020 and R4 at FFFFFFFE.
+datapath   Look at both SWAP write ports, load-use stalls and forwarding.
+loads      Inspect address 104 hex, q_b, two stalls and OUT = 2468ACF0.
+stack      Watch SP, y.D2, return, vector_addr and shadow_CCR. IRQ at edge 3.
+branches   Compare taken, clear_mask and CCR. Check the loop result R3 = 3.
+irq        Pulse at edge 19 during a stall. Follow pending, inject, active and R7.
+halt       Observe the IRQ at edge 20 after halt. PC and OUT stay fixed.
+flags      Check IADD carry, subtraction borrow and negative flags.
+flush      Look at redirect, we_B and SP. The younger instructions are killed.
+
+Optional zoom for Test 1
+wave zoom range 0ns 100ns
+
+After editing RTL, use quit -sim once before the next command to recompile.
+If you change assembly, regenerate the matching .mem image first.

@@ -1,0 +1,19 @@
+.org 0
+10
+.org 10
+LDM R1,5
+IADD R2,R1,FFFF
+JC 16
+HLT
+.org 16
+LDM R3,3
+SUB R4,R3,R1
+JN 1C
+HLT
+.org 1C
+JC 20
+HLT
+.org 20
+CMP R3,R1
+OUT R4
+HLT

@@ -1,0 +1,27 @@
+.org 0
+10
+.org 10
+LDM R1,1
+CMP R1,R1
+JZ 18
+SETC
+STD R1,100(R0)
+HLT
+.org 18
+JC F0
+JZ F0
+JMP 20
+HLT
+INC R7
+.org 20
+CALL 40
+INC R2
+OUT R2
+HLT
+.org 40
+INC R3
+RET
+PUSH R1
+.org F0
+INC R7
+HLT

@@ -1,4 +1,4 @@
-# Expected Results (from Phase 1, section 7; not yet simulated)
+# Expected Results (Phase 1, section 7, verified in ModelSim)
 
 | Program | Registers | Z N C | SP | OUT |
 |---|---|---|---|---|

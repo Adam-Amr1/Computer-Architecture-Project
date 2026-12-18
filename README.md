@@ -1,8 +1,98 @@
+# Team 8 | Run the processor and find your files
+
+## First run in ModelSim
+
+1. Extract the whole ZIP into a writable folder. Keep the subfolders together.
+2. Start ModelSim. Choose **File > Open > Project** and open **ArchFinal.mpf** inside the extracted folder. The project sets the working directory.
+3. Click the **Transcript** prompt. Paste the following line and press Enter.
+
+~~~tcl
+do demo.do test1
+~~~
+
+Wait for **PASS test1**. The first run builds the VHDL library, loads the program and opens the waveform. The ten included programs already have memory images. They require only ModelSim. The reference simulator is ModelSim Intel FPGA Starter Edition 10.5b on Windows.
+
+## Run one command at a time
+
+Wait for the prompt before switching tests. Each command replaces the previous simulation and waveform. The script supplies clock, reset, input and any required interrupt.
+
+| Transcript command | What to show | Expected result |
+|---|---|---|
+| `do demo.do test1` | Compare raw_A and forwarded_A at 47 ns | OUT = 12345678, zero stalls |
+| `do demo.do test2` | Arithmetic, borrow and shifts | R3 = 00000020, R4 = FFFFFFFE |
+| `do demo.do datapath` | Both SWAP writes, load-use gaps | Five stalls, OUT = 0000000D |
+| `do demo.do loads` | Store and load at hex address 104 | Two stalls, OUT = 2468ACF0 |
+| `do demo.do stack` | SP, CALL, RET, vector addresses and RTI | SP returns to 00000FFF, OUT = 0000ABCD |
+| `do demo.do branches` | Taken branches, flag clears and loop | R3 = 3 |
+| `do demo.do irq` | Pulse during a stall at edge 19 | One external entry, R7 = 1 |
+| `do demo.do halt` | Interrupt after halt | PC holds 00001015, OUT = 1 |
+| `do demo.do flags` | Signed IADD, carry and borrow | CCR = 110 |
+| `do demo.do flush` | Wrong-path flag, store and HLT suppression | R7 = 0, RAM[100 hex] = 0 |
+
+The Transcript reports checks on the eight registers, flags, SP, OUT, halt and interrupt state, accepted IRQs, stalls, executed instruction count and selected RAM values. CPI uses the actual HLT fetch edge. A successful run prints a line like this.
+
+~~~text
+PASS test1 | cycles=12 instructions=11 stalls=0 interrupts=0 CPI=1.091
+~~~
+
+## Team file guide
+
+Use the **Project** tab to open a VHDL file by name. Line numbers below refer to this ZIP. Adam owns Member 1. Members 2 and 3 are open for the team to assign. Start with the first file for your role.
+
+### Member 1 | Adam Amr | Fetch, branches and processor control
+
+- **rtl/top/cpu.vhd**, entity **cpu** starting at line 55. Lines 63–87 connect the controller to the core. Lines 88–112 resolve EX2 branches, select the flag to clear, detect blocked fetch and decide when an external interrupt can enter.
+- **rtl/top/cpu.vhd**, lines 113–143. Trace next_pc, incoming and admit. This implements Fetch and IF/ID. The rtl/fetch folder is reserved.
+- **rtl/top/cpu.vhd**, lines 145–187. Follow reset, the PC and IF/ID registers, halt, pending, the five-edge drain and RTI. Lines 189–240 count cycles and instructions for simulation only.
+- **Tests:** tests/programs/directed/branches.asm, flush.asm, irq.asm and halt.asm. Use docs/performance.md for CPI. Explain why an older redirect wins over a stall and how the correct return PC survives a pending interrupt.
+
+### Member 2 | Decode, EX1 and data hazards
+
+- **rtl/decode/decoder.vhd** converts opcodes into read enables, ALU selection, branch controls, stack operations and write enables.
+- **rtl/execute1/datapath.vhd** connects Decode, forwarding, immediate extension and the ALU. Lines 55–98 register ID/EX1 and EX1/EX2. Lines 100–127 update the CCR and shadow flags.
+- **rtl/execute1/alu.vhd** calculates arithmetic and logic results, carry or borrow, sign and zero.
+- **rtl/hazards/data_hazards.vhd** selects forwarded A and B independently, checks both SWAP destinations and requests load-use stalls.
+- **Tests:** sim/tb/tb_controls.vhd, tb_datapath.vhd and tb_hazards.vhd. Use tests/programs/directed/datapath.asm and flags.asm. Explain why INC can see a preceding LDM immediately but must wait for LDD.
+
+### Member 3 | Memory, stack, write-back and wiring
+
+- **rtl/decode/register_file.vhd** implements R0–R7, asynchronous reads and falling-edge writes. Show the two destinations of SWAP.
+- **rtl/memory/unified_ram.vhd** defines one 4096-word RAM. Port A reads instructions or vectors. Port B reads and writes data or the stack on rising edges.
+- **rtl/execute2/memory_stage.vhd** selects effective and stack addresses, updates SP, computes vector locations, gates memory access on reset or flush and registers EX2/MEM.
+- **rtl/writeback/writeback.vhd** selects the ALU result or q_b for MEM/WB and updates OUT at the end of WB.
+- **rtl/top/cpu.vhd**, entity **cpu_core**, lines 7–48. Follow the register file, execution, memory and write-back instances. Review the shared connection to cpu at lines 78–86.
+- **Tests:** sim/tb/tb_member3.vhd and tb_memory_edges.vhd, plus tests/programs/directed/stack.asm and loads.asm. Explain why PUSH uses SP, POP uses SP+1 and an older return must suppress a younger RAM write.
+- **FPGA:** quartus/cpu.qpf, cpu.qsf and program.mif. Quartus compilation and M10K evidence remain separate from the ModelSim checks.
+
+### Shared files and handoffs
+
+| File | What everyone should know |
+|---|---|
+| rtl/common/cpu_pkg.vhd | Opcodes, control fields, record types and NOP constants |
+| rtl/top/cpu.vhd | Member 1 drives control in cpu. Member 3 connects the datapath in cpu_core. Member 2 requests stalls and receives flush controls through datapath.vhd. |
+| demo.do | Program selection, expected values, waveform groups and result checks |
+| sim/do/cpu_compile.do | Reads the RTL file order from quartus/cpu.qsf |
+| sim/integration.py and sim/do/integration.do | Automated tests including multiple interrupt timings and generated programs |
+| assembler/assembler.py | Turns assembly into simulation .mem or Quartus .mif images |
+| tests/programs/test1.asm and test2.asm | Official inputs. See tests/expected/results.md for final states |
+| docs/INTERFACES.md and docs/integration.md | Pipeline handoffs, interrupt timing and verification details |
+
+Trace one instruction with the whole team. For LDM R0,FFFF in test1, inspect q_a at 17 ns, fetched.ir at 27 ns, result at 37 ns, y.result at 47 ns, m.result at 57 ns, WB_data at 67 ns and R0 at 72 ns. The short waveform names x, y, m and w correspond to ID/EX1, EX1/EX2, EX2/MEM and MEM/WB.
+
+## Troubleshooting and development
+
+- If ModelSim cannot find demo.do, reopen ArchFinal.mpf from the extracted folder. Check `file exists demo.do` in the Transcript. It should print 1.
+- An Extended Dataflow license warning can appear in Starter Edition. The Wave window and simulation checks work independently of that tool.
+- After editing VHDL, run `quit -sim` once, then rerun the demo to recompile. After editing assembly, regenerate its .mem file. The demo expectations apply to the supplied programs.
+- For a custom program or the full Python regression, see docs/integration.md. The simulation clock is a test setting. Actual FPGA timing and resource usage require Quartus.
+
+---
+
 # CMPS301 Team 8 — Six-stage pipelined processor
 
 Cairo University, Faculty of Engineering | Fall 2026 | Phase 2
 
-**Status:** pre-implementation scaffold. The Python assembler and initial VHDL opcode package exist; the processor stages, integration, simulation and Quartus project are not implemented. Expected results are not measured results. This README is the starting contract for all contributors, not a claim that hardware works.
+**Status** The six-stage static CPU runs in ModelSim. Use `python sim/integration.py` from the repository root for the [full regression and waveform instructions](docs/integration.md). [Measured CPI](docs/performance.md) is available for both samples. Quartus synthesis and FPGA evidence remain pending.
 
 ## 1. Read this before editing anything
 
@@ -32,26 +122,26 @@ Use the actual checked-out repository, not assumptions about a previous version.
 ```text
 assembler/assembler.py       # existing Python assembler
 rtl/common/cpu_pkg.vhd       # existing opcode/ALU constants; shared contract
-rtl/fetch/                   # PC, fetch, IF/ID, instruction/vector selection
+rtl/fetch/                   # reserved, fetch logic lives in rtl/top/cpu.vhd
 rtl/decode/                  # opcode decoder, RF, ID/EX1
 rtl/execute1/                # ALU, immediate extension, operand/D2 mux, CCR, EX1/EX2
-rtl/execute2/                # EA, SP, branch, vector address, EX2/MEM
-rtl/memory/                  # shared RAM, MEM data selection, MEM/WB
-rtl/writeback/               # register write and OUT controls
+rtl/execute2/                # EA, SP, vector address, EX2/MEM
+rtl/memory/                  # unified dual-port RAM
+rtl/writeback/               # MEM data selection, MEM/WB, OUT
 rtl/hazards/                 # forwarding and load-use detection
 rtl/top/                     # CPU integration, global redirect/interrupt/halt arbitration
-sim/tb/                      # VHDL testbenches (future)
-sim/do/                      # ModelSim compile, run and wave scripts (future)
+sim/tb/                      # VHDL testbenches
+sim/do/                      # ModelSim compile, run and wave scripts
 tests/programs/test1.asm     # official test, unchanged
 tests/programs/test2.asm     # official test, unchanged
-tests/programs/directed/     # future team-created directed tests
+tests/programs/directed/     # team-created directed tests
 tests/expected/results.md    # expected outcomes
-quartus/                     # future .qpf/.qsf and RAM init configuration
+quartus/                     # .qpf/.qsf and RAM init configuration
 quartus/reports/             # retained Flow Summary screenshots/evidence
 docs/                       # sources, workload, changes, hazards, performance
 ```
 
-Stage directories are placeholders, not a requirement to make every mux or adder a separate entity. Agree which stage owns each pipeline register; the placement above is suggested. RAM is instantiated exactly once and shared by IF and EX2/MEM; do not duplicate it in stage wrappers. Centralize global control arbitration, with local datapath controls traveling alongside instructions. Workload owner assignments are in [WORKLOAD.md](docs/WORKLOAD.md). Member 1 owns control flow, Member 2 decode/EX1/data hazards, and Member 3 register file, memory/stack/WB and top-level wiring; names are not assigned yet. Package and shared interface changes require coordination. Keep official tests at existing paths so assembler commands do not break.
+The controller and IF/ID register live in `rtl/top/cpu.vhd` alongside the existing core so the ModelSim and Quartus file lists stay compatible. One RAM serves both ports. See [WORKLOAD.md](docs/WORKLOAD.md) for ownership and [INTERFACES.md](docs/INTERFACES.md) for stage connections.
 
 ## 3. Non-negotiable architecture and timing
 
@@ -189,24 +279,24 @@ CCR priority: reset -> RTI restore -> older taken conditional clear -> non-flush
 
 M[0] reset vector, M[1] external interrupt, M[2] INT 0, M[3] INT 1. Vector block output `HwInt ? 1 : Imm+2`; it is an address of a pointer, NOT handler PC. At entry push return PC via D2 on B, decrement SP, save CCR to shadow, set Active, read vector location on A, set LoadVector. Following cycle select qA as handler PC and clear LoadVector; don't decode vector contents as instruction. RTI restores PC from qB and CCR from shadow, clears Active. CALL/RET don't save/restore flags.
 
-External INTR is one-cycle pulse (Q21), latch Pending at rising edge if eligible; instructions admitted through that edge count as older. Block subsequent admission, allow older ID to advance when ready, hold next unadmitted PC. Older taken branch/return redirects still update held PC (Q37). Phase 1 drain counter: 3 bits, five consecutive eligible rising edges while Pending and no stall/redirect/vector/return/FetchBlock; reset count on blocking events. At count five inject internal INTR with NPC=PC; hold fetch while in flight, clear Pending at external entry. Nested/multiple interrupts not required (Q13,20); ignore requests in active handler, halted or HLT-in-flight as permitted Q42. **Integration check:** Phase 1 leaves concurrent pending external request + older software INT somewhat underspecified. Do not inject while Active; agree whether to defer already accepted Pending until RTI or discard per supported program assumptions, document and test. This is a proposed guard, not a claim of a finalized design change. Verify no duplicate injection and no deadlock on stalls/redirects. Drain logic must not drop current ID instruction.
+External INTR is one-cycle pulse (Q21), latch Pending at rising edge if eligible; instructions admitted through that edge count as older. Block subsequent admission, allow older ID to advance when ready, hold next unadmitted PC. Older taken branch/return redirects still update held PC (Q37). Phase 1 drain counter: 3 bits, five consecutive eligible rising edges while Pending and no stall/redirect/vector/return/FetchBlock; reset count on blocking events. At count five inject internal INTR with NPC=PC; hold fetch while in flight, clear Pending at external entry. Nested/multiple interrupts not required (Q13,20); ignore requests in active handler, halted or HLT-in-flight as permitted Q42. The integrated controller retains a previously accepted request through an older software INT and resumes draining after RTI. New requests during the handler are ignored. Verify no duplicate injection and no deadlock on stalls/redirects. Drain logic must not drop current ID instruction.
 
 HLT: stop admission in ID, set Halted in authorized EX2, allow older MEM/WB to finish, ignore interrupts, hold state until reset; clock continues (Q34,39,42). A wrong-path HLT must not freeze CPU. Reset clears all control state and restarts at vector M[0].
 
 ## 7. Build and test workflow
 
-Required target: **Quartus Prime Lite 16.1.0.196, Cyclone V 5CSEMA5F31C6 (DE1-SoC), default compiler settings**, ModelSim, Python 3.8+ for assembler. GHDL optional for portable checks if installed, not a substitute for required ModelSim/Quartus evidence. No simulation/Quartus commands are implemented yet; do not pretend scripts exist. Plan compile order: common package -> leaf entities -> stage wrappers -> top -> testbench. Track project configuration, DO files and source; ignore generated build products. Generate memory init before compiling or running, keep paths relative and document exact file paths once selected. If a checked-in init file becomes necessary, add a narrow `.gitignore` exception after agreeing path.
+Required target: **Quartus Prime Lite 16.1.0.196, Cyclone V 5CSEMA5F31C6 (DE1-SoC), default compiler settings**, ModelSim, Python 3.8+ for assembler. GHDL optional for portable checks if installed, not a substitute for required ModelSim/Quartus evidence. See [integrated run instructions](docs/integration.md). Plan compile order: common package -> leaf entities -> stage wrappers -> top -> testbench. Track project configuration, DO files and source; ignore generated build products. Generate memory init before compiling or running, keep paths relative and document exact file paths once selected. If a checked-in init file becomes necessary, add a narrow `.gitignore` exception after agreeing path.
 
 Existing commands, from repo root:
 
 ```sh
 python assembler/assembler.py tests/programs/test1.asm -o test1.mem
-python assembler/assembler.py tests/programs/test1.asm -o test1.mif --mif
+python assembler/assembler.py tests/programs/test1.asm -o quartus/program.mif --mif
 python assembler/assembler.py tests/programs/test2.asm -o test2.mem
 python assembler/assembler.py tests/programs/test2.asm -o test2.mif --mif
 ```
 
-`.mem` = 4096 lines, 8 hex digits each; `.mif` depth 4096, width 32, hex address/data. `.org` and raw hex words support vectors/data. Unspecified words zero. One-to-one translation; no inserted NOPs, splitting or reordering (Q28,40). Keep assembler opcodes in sync with VHDL package. Test invalid operands and boundary values. Use real program initialization path in both simulation and synthesis; never hardcode official results into CPU/testbench logic. Future scripts should compile all sources, load requested program, reset, initialize all inputs, drive clock/IRQ, stop on completion or timeout and assert results. Clean demo wave: R0–R7, PC, SP, flags, CLK, reset, interrupt, IN.PORT, OUT.PORT; separate debug wave for pipeline/hazard signals.
+`.mem` = 4096 lines, 8 hex digits each; `.mif` depth 4096, width 32, hex address/data. `.org` and raw hex words support vectors/data. Unspecified words zero. One-to-one translation; no inserted NOPs, splitting or reordering (Q28,40). Keep assembler opcodes in sync with VHDL package. Test invalid operands and boundary values. Use real program initialization path in both simulation and synthesis; never hardcode official results into CPU/testbench logic. Regression scripts compile all sources, load requested program, reset, initialize all inputs, drive clock/IRQ, stop on completion or timeout and assert results. Clean demo wave: R0–R7, PC, SP, flags, CLK, reset, interrupt, IN.PORT, OUT.PORT; separate debug wave for pipeline/hazard signals.
 
 ### Integration gates (do not skip)
 
@@ -249,11 +339,11 @@ Correctness -> full pipeline throughput -> measure ALMs/registers/CPI -> one cha
 ## 9. Phase 2 submission checklist
 
 - [ ] Complete synthesizable VHDL modules and integrated CPU; all required ISA instructions and hazards verified.
-- [ ] Assembler and reproducible memory file generation; simulation loads arbitrary supplied program.
-- [ ] ModelSim DO files, clean wave, expected results and directed regressions; disclose known limitations to TA.
+- [x] Assembler and reproducible memory file generation; simulation loads arbitrary supplied program.
+- [x] ModelSim DO files, clean wave, expected results and directed regressions; disclose known limitations to TA.
 - [ ] Phase 2 report: justified changes since submitted Phase 1 and actual hazard solutions.
 - [ ] Quartus static build Flow Summary screenshot, nonzero block memory bits, ALMs/registers, programming file; final version screenshot if different.
-- [ ] CPI procedure ready for unseen tests; actual cycle/instruction logs, no fabricated metrics.
+- [x] CPI procedure ready for unseen tests; actual cycle/instruction logs, no fabricated metrics.
 - [ ] Optional dynamic prediction only if implemented, selectable and both builds tested.
 
 Team: Adam Amr, Amira Elsayed, Habiba Sayed Bedier. Proposed balanced workload and explicit cross-owner boundaries in docs/WORKLOAD.md. Use small feature branches and teammate review; protect main. Keep this README updated when approved interface or design changes occur.
