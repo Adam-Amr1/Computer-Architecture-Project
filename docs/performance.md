@@ -4,17 +4,22 @@ Resource utilization remains primary, balanced with CPI. No exact ranking formul
 
 Cycles: first clock after reset release through fetch of actual HLT (Q46), not WB completion. Continue simulation to verify halt/older commits. Count dynamic program instructions, explicit NOPs and SWAP once; exclude bubbles and micro-ops (Q47). Counts below include HLT as a stated convention; confirm with TA if needed. Log actual fetch edges and counting method.
 
-| Commit/build | Program | ALMs | Registers | RAM bits | Start edge | HLT fetch edge | Cycles | Dynamic instructions | CPI |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Static CPU | test1 | — | — | — | 1 | 11 | 11 | 11 | 1.000 |
-| Static CPU | test2 | — | — | — | 1 | 13 | 13 | 13 | 1.000 |
-| Static CPU | datapath | — | — | — | 1 | 34 | 34 | 29 | 1.172 |
-| Static CPU | branches | — | — | — | 1 | 47 | 47 | 26 | 1.808 |
+## Static CPU on Cyclone V
 
-The revised results use GHDL 5.0.1 with a temporary simulation RAM loader
-and monitors. Both samples together give 24 / 24 = 1.000 CPI. The archived
-ModelSim log predates the fix and uses IF/ID admission. Rerun
-`python sim/integration.py` to obtain current ModelSim evidence.
+Quartus Prime Lite 16.1.0 Build 196, device 5CSEMA5F31C6, top level cpu. The Flow Summary reports 878 ALMs (3%), 806 registers, 67 pins, 262,144 block memory bits (6%) and zero DSP blocks. The Fitter lists two 4096 × 32 copies of one logical memory, each using 16 M10Ks initialized from program.mif.
+
+Compilation succeeded with 21 warnings. TimeQuest used a 1 ns clock without a project SDC. At slow 1100 mV, 85 °C, Fmax was 97.9 MHz, setup slack −9.214 ns and hold slack +0.229 ns. The 1 GHz target failed setup. No 50 MHz timing closure or board operation was verified.
+
+## ModelSim results
+
+See the [corrected run summary](modelsim-results.md) for every case. The two TA programs total 24 cycles for 24 instructions. The [older transcript](modelsim-regression.log) uses IF/ID admission and overcounts by one cycle. Use the corrected RAM fetch counts below.
+
+| Program | First edge | HLT fetch | Cycles | Instructions | CPI |
+|---|---:|---:|---:|---:|---:|
+| test1 | 1 | 11 | 11 | 11 | 1.000 |
+| test2 | 1 | 13 | 13 | 13 | 1.000 |
+| datapath | 1 | 34 | 34 | 29 | 1.172 |
+| branches | 1 | 47 | 47 | 26 | 1.808 |
 
 Count the rising edge when RAM A samples the HLT address (0x1A for test1,
 0x1C for test2). Edge 1 samples the starting PC. Retain the original request
