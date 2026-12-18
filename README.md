@@ -92,7 +92,7 @@ Trace one instruction with the whole team. For LDM R0,FFFF in test1, inspect q_a
 
 Cairo University, Faculty of Engineering | Fall 2026 | Phase 2
 
-**Status** The six-stage static CPU runs in ModelSim. Use `python sim/integration.py` from the repository root for the [full regression and waveform instructions](docs/integration.md). [Measured CPI](docs/performance.md) is available for both samples. Quartus synthesis and FPGA evidence remain pending.
+**Status** The six-stage static CPU runs in ModelSim. Use `python sim/integration.py` from the repository root for the [full regression and waveform instructions](docs/integration.md). [Measured CPI](docs/performance.md) is available for both samples. [Phase 2 report](docs/phase2_report.pdf) · [ModelSim results](docs/modelsim-results.md). Quartus fitted the static CPU with 878 ALMs and 806 registers. The default 1 GHz setup check failed. Include the original Flow Summary screenshot separately with the submission.
 
 ## 1. Read this before editing anything
 
