@@ -32,7 +32,7 @@ Wait for the prompt before switching tests. Each command replaces the previous s
 The Transcript reports checks on the eight registers, flags, SP, OUT, halt and interrupt state, accepted IRQs, stalls, executed instruction count and selected RAM values. CPI uses the actual HLT fetch edge. A successful run prints a line like this.
 
 ~~~text
-PASS test1 | cycles=12 instructions=11 stalls=0 interrupts=0 CPI=1.091
+PASS test1 | cycles=11 instructions=11 stalls=0 interrupts=0 CPI=1.000
 ~~~
 
 ## Team file guide
@@ -43,7 +43,7 @@ Use the **Project** tab to open a VHDL file by name. Line numbers below refer to
 
 - **rtl/top/cpu.vhd**, entity **cpu** starting at line 55. Lines 63–87 connect the controller to the core. Lines 88–112 resolve EX2 branches, select the flag to clear, detect blocked fetch and decide when an external interrupt can enter.
 - **rtl/top/cpu.vhd**, lines 113–143. Trace next_pc, incoming and admit. This implements Fetch and IF/ID. The rtl/fetch folder is reserved.
-- **rtl/top/cpu.vhd**, lines 145–187. Follow reset, the PC and IF/ID registers, halt, pending, the five-edge drain and RTI. Lines 189–240 count cycles and instructions for simulation only.
+- **rtl/top/cpu.vhd**, lines 145–187. Follow reset, the PC and IF/ID registers, halt, pending, the five-edge drain and RTI. Lines 189–248 count cycles and instructions for simulation only.
 - **Tests:** tests/programs/directed/branches.asm, flush.asm, irq.asm and halt.asm. Use docs/performance.md for CPI. Explain why an older redirect wins over a stall and how the correct return PC survives a pending interrupt.
 
 ### Member 2 | Decode, EX1 and data hazards

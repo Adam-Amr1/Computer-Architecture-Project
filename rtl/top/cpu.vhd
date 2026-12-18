@@ -193,7 +193,7 @@ begin
     begin
         process(clk)
             variable valid_id, valid_x, valid_y : boolean;
-            variable fetch_id, fetch_x, fetch_y : natural;
+            variable request_edge, fetch_id, fetch_x, fetch_y : natural;
         begin
             if rising_edge(clk) then
                 if rst = '1' then
@@ -202,6 +202,7 @@ begin
                     halt_cycle <= 0;
                     stalls <= 0;
                     interrupts <= 0;
+                    request_edge := 0;
                     valid_id := false;
                     valid_x := false;
                     valid_y := false;
@@ -230,8 +231,15 @@ begin
                             valid_x := valid_id;
                             fetch_x := fetch_id;
                             valid_id := admit = '1';
-                            fetch_id := cycles + 1;
+                            fetch_id := request_edge;
                         end if;
+                    end if;
+                    -- Port A samples next_pc now. Tag its response for the
+                    -- next admission, retaining the first request on a hold.
+                    -- Vector slots are pointers, not instruction requests.
+                    if load_vector = '1' or returning = '1' or taken = '1'
+                       or admit = '1' then
+                        request_edge := cycles + 1;
                     end if;
                 end if;
             end if;

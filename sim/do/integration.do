@@ -68,6 +68,11 @@ proc verify {name regs flags out stalls irqs count} {
     check /cpu/out_port [format %08X $out]
     registers $regs
     set cycles [examine -decimal /cpu/metrics/halt_cycle]
+    # Compare request edges independently of the instruction count.
+    set expectedEdges {test1 11 test2 13 datapath 34 branches 47 flush 25}
+    if {[dict exists $expectedEdges $name] && $cycles != [dict get $expectedEdges $name]} {
+        error "$name unexpected HLT request edge $cycles"
+    }
     set retired [examine -decimal /cpu/metrics/instructions]
     set delays [examine -decimal /cpu/metrics/stalls]
     set accepted [examine -decimal /cpu/metrics/interrupts]

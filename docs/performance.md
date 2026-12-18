@@ -6,17 +6,21 @@ Cycles: first clock after reset release through fetch of actual HLT (Q46), not W
 
 | Commit/build | Program | ALMs | Registers | RAM bits | Start edge | HLT fetch edge | Cycles | Dynamic instructions | CPI |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Static CPU | test1 | — | — | — | 1 | 12 | 12 | 11 | 1.091 |
-| Static CPU | test2 | — | — | — | 1 | 14 | 14 | 13 | 1.077 |
-| Static CPU | datapath | — | — | — | 1 | 35 | 35 | 29 | 1.207 |
-| Static CPU | branches | — | — | — | 1 | 48 | 48 | 26 | 1.846 |
+| Static CPU | test1 | — | — | — | 1 | 11 | 11 | 11 | 1.000 |
+| Static CPU | test2 | — | — | — | 1 | 13 | 13 | 13 | 1.000 |
+| Static CPU | datapath | — | — | — | 1 | 34 | 34 | 29 | 1.172 |
+| Static CPU | branches | — | — | — | 1 | 47 | 47 | 26 | 1.808 |
 
-ModelSim 10.5b, VHDL-93, 2026-12-17. Run `python sim/integration.py`.
-Edge 1 selects the reset vector contents. The fetch edge is the rising edge
-admitting the instruction from RAM into IF/ID. The simulation-only tracker
-keeps that edge through stalls and discards redirected instructions before
-counting at EX2. For both official samples together, 26 / 24 = 1.083 CPI.
-See [integration notes](integration.md) for test configuration.
+The revised results use GHDL 5.0.1 with a temporary simulation RAM loader
+and monitors. Both samples together give 24 / 24 = 1.000 CPI. The archived
+ModelSim log predates the fix and uses IF/ID admission. Rerun
+`python sim/integration.py` to obtain current ModelSim evidence.
+
+Count the rising edge when RAM A samples the HLT address (0x1A for test1,
+0x1C for test2). Edge 1 samples the starting PC. Retain the original request
+edge across holds, replace it on a new instruction request, and confirm
+HLT at EX2 so a flushed instruction cannot terminate measurement.
+The change affects simulation accounting only.
 
 Record tool versions, commands, configuration, waveform and Flow Summary evidence for each measured row. If pooling tests, sum cycles / sum dynamic instructions; this is not a known official ranking formula. Independent simple instructions should approach one per cycle; avoid multicycle serialization (Q50).
 

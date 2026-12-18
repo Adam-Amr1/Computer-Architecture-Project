@@ -69,6 +69,8 @@ Reset releases halt. See [hazards](hazards.md) for priority and pending IRQs.
 
 ## Evidence from ModelSim 10.5b, 2026-12-17
 
+The archived log uses the earlier IF/ID cycle convention. See [current CPI results](performance.md).
+
 The integrated tests drive the actual cpu pins, load RAM and inspect final
 registers, SP, flags, OUT, halt, interrupt state and instruction counts.
 Selected memory and return addresses are also checked.
