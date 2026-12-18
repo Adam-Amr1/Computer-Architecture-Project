@@ -1,3 +1,7 @@
+# Integrated CPU
+
+Run `python sim/integration.py` from the repository root. See [CPU waveforms and verification](../docs/integration.md). The original isolated tests below remain useful for debugging individual stages.
+
 # Member 2 simulation
 
 The synthesizable entry point is `rtl/execute1/datapath.vhd`. Compile the four
@@ -43,7 +47,7 @@ without final state comparisons. For checked runs, inspect the Transcript for
 assertion failures and the matching PASS message. The expected messages for
 the last three cases are `PASS datapath datapath.mem stalls=5`, `PASS controls`
 and `PASS hazards`. See [test evidence](../docs/member2-report.md).
-The revised DO scripts and the new hazards bench still need a ModelSim run.
+The integrated regression includes the controls and hazards benches.
 
 ## CPU integration
 

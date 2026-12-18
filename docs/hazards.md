@@ -9,6 +9,23 @@
 | Taken branch / JMP / CALL | Flush IF, ID, EX1 | 3 |
 | Not-taken branch | None | 0 |
 
+## Integrated control hazards
+
+The controller in cpu.vhd gives MEM return priority over EX2. Both redirects
+discard younger IF, ID and EX1 work including flag changes. Only a MEM
+return cancels the current EX2 memory and SP update. This lets CALL push
+its own return address. Redirects override load stalls. Otherwise a stall
+holds PC, instruction and NPC together while older instructions advance.
+RET, RTI and HLT block admission from ID. A wrong-path HLT can be flushed.
+
+An eligible external pulse latches pending. The instruction admitted on the
+pulse edge is older. Hold the next PC and count five consecutive unblocked
+edges before injecting INTR with that PC. Stalls and redirects restart the
+count. An older transfer updates the saved PC before injection. A software
+handler can finish while an earlier external request remains pending.
+New requests in a handler or during halt are ignored. The [integrated
+tests](integration.md) check both deferred and ignored requests.
+
 ## Member 2 implementation
 
 `rtl/hazards/data_hazards.vhd` checks each source independently, including R0.

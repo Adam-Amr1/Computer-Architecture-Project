@@ -1,4 +1,4 @@
-# Member 3 — Habiba Sayed Bedier
+# Member 3 | Memory and system
 
 ## Implementation
 
@@ -28,13 +28,6 @@ python assembler/assembler.py tests/programs/test2.asm -o test2.mem
 python assembler/assembler.py tests/programs/directed/datapath.asm -o datapath.mem
 python assembler/assembler.py tests/programs/directed/stack.asm -o stack.mem
 vsim -c -do "do sim/do/member3.do"
-```
-
-On this machine the original executable path gave CreateProcess error 123.
-The successful invocation used a temporary junction to that installation.
-
-```powershell
-& "$env:TEMP\arch_modelsim_181\win32aloem\vsim.exe" -c -do "do sim/do/member3.do"
 ```
 
 ModelSim 10.5b, VHDL-93, 2026-12-17. All five checks passed.
