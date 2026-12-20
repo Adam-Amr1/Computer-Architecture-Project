@@ -7,15 +7,7 @@
 
 ## Phase 2 interrupt acceptance and HLT
 
-Phase 1 gave HLT priority only if it survived an older redirect. In Phase 2,
-`halt_busy` blocks **new** external requests as soon as HLT is in ID, EX1
-or EX2, and while halted. This uses one early check and avoids starting
-a drain while a halt is being resolved. Permanent halt still requires a
-surviving HLT. An older redirect can discard HLT, but a one-cycle pulse
-during that window can be lost. For example, an IRQ coincident with a JMP
-flushing a younger HLT is ignored. Q42 permits ignoring INTR with HLT in
-the pipeline. Applying this to a speculative HLT is a design interpretation,
-not an explicit TA ruling. This review retained the existing hardware.
+Revision `7909812` uses `halted` for interrupt acceptance. The controller now records an eligible interrupt even when HLT is still in the pipeline. If an older jump discards HLT, the request survives. If HLT takes effect, the CPU clears the request and ignores further pulses until reset. This prevents a wrong-path HLT from losing a one-cycle interrupt. The earlier implementation checked `halt_busy`, which still controls fetch.
 
 ## CPI measurement correction
 
