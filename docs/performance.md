@@ -1,16 +1,22 @@
 # Performance log
 
-Resource utilization remains primary, balanced with CPI. No exact ranking formula supplied (Q45). Static-prediction build only (Q49); discussion uses unseen tests (Q48). See README §8 and §10 (Q45–51).
+The TA ranks hardware by ALMs and uses registers as a tie-breaker. The official C01–C03 tests use the first rising edge after reset as cycle zero and exclude the final HLT.
 
-Cycles: first clock after reset release through fetch of actual HLT (Q46), not WB completion. Continue simulation to verify halt/older commits. Count dynamic program instructions, explicit NOPs and SWAP once; exclude bubbles and micro-ops (Q47). Counts below include HLT as a stated convention; confirm with TA if needed. Log actual fetch edges and counting method.
+| Official case | GHDL cycles | Instructions | CPI |
+|---|---:|---:|---:|
+| C01 | 866 | 710 | 1.220 |
+| C02 | 402 | 233 | 1.725 |
+| C03 | 1393 | 527 | 2.643 |
+
+All ten official cases matched in GHDL on 7909812. ModelSim confirmation is pending.
 
 ## Static CPU on Cyclone V
 
-Quartus Prime Lite 16.1.0 Build 196, device 5CSEMA5F31C6, top level cpu. The Flow Summary reports 878 ALMs (3%), 806 registers, 67 pins, 262,144 block memory bits (6%) and zero DSP blocks. The Fitter lists two 4096 × 32 copies of one logical memory, each using 16 M10Ks initialized from program.mif.
+Quartus Prime Lite 16.1.0 Build 196, device 5CSEMA5F31C6, top level cpu. The successful 20 December 2026 17:25 build after 7909812 used 12 fewer ALMs than the earlier build (878). The new Flow Summary reports 866 ALMs (3%), 806 registers, 67 pins, 262,144 block memory bits (6%) and zero DSP blocks. The earlier Fitter report lists two 4096 × 32 copies of one logical memory, each using 16 M10Ks initialized from program.mif.
 
-Compilation succeeded with 21 warnings. TimeQuest used a 1 ns clock without a project SDC. At slow 1100 mV, 85 °C, Fmax was 97.9 MHz, setup slack −9.214 ns and hold slack +0.229 ns. The 1 GHz target failed setup. No 50 MHz timing closure or board operation was verified.
+**Earlier build only.** Compilation succeeded with 21 warnings. TimeQuest used a 1 ns clock without a project SDC. At slow 1100 mV, 85 °C, Fmax was 97.9 MHz, setup slack −9.214 ns and hold slack +0.229 ns. The 1 GHz target failed setup. No 50 MHz timing closure or board operation was verified.
 
-## ModelSim results
+## Earlier ModelSim results (internal programs, HLT included)
 
 See the [corrected run summary](modelsim-results.md) for every case. The two TA programs total 24 cycles for 24 instructions. The [older transcript](modelsim-regression.log) uses IF/ID admission and overcounts by one cycle. Use the corrected RAM fetch counts below.
 
