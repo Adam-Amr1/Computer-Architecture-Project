@@ -159,7 +159,7 @@ begin
                 if y.ctrl.halt = '1' and returning = '0' then
                     halted <= '1';
                     pending <= '0';
-                elsif intr = '1' and active = '0' and halt_busy = '0' then
+                elsif intr = '1' and active = '0' and halted = '0' then
                     pending <= '1';
                 end if;
 
