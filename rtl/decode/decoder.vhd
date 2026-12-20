@@ -12,6 +12,7 @@ begin
     process(op)
         variable c : ctrl_t;
     begin
+        -- Start with all writes off. Each opcode enables only what it needs.
         c := CTRL_NOP;
         case op is
             when OP_HLT => c.halt := '1';
@@ -29,6 +30,7 @@ begin
                     c.alu_op := ALU_NOT;
                     c.flag_en := "011"; -- physical order C,N,Z
                 elsif op = OP_INC then
+                    -- INC reuses the adder with B set to 1.
                     c.alu_op := ALU_ADD;
                     c.b_sel := "10";
                 else
@@ -40,6 +42,7 @@ begin
             when OP_OUT =>
                 c.read_a := '1';
                 c.out_en := '1';
+            -- IN and LDM pass the input port or immediate straight through the ALU.
             when OP_IN | OP_LDM =>
                 c.alu_op := ALU_PASS_B;
                 c.reg_write := '1';
@@ -49,6 +52,7 @@ begin
             when OP_MOV | OP_SWAP =>
                 c.read_a := '1';
                 c.reg_write := '1';
+                -- SWAP needs two writes so both registers change together.
                 if op = OP_SWAP then
                     c.read_b := '1';
                     c.reg_write2 := '1';
@@ -61,13 +65,16 @@ begin
                 case op is
                     when OP_AND =>
                         c.alu_op := ALU_AND;
+                        -- 011 updates N and Z while keeping the old carry.
                         c.flag_en := "011";
                     when OP_CMP | OP_SUB =>
                         c.alu_op := ALU_SUB;
+                        -- CMP subtracts like SUB but saves only the flags.
                         if op = OP_CMP then c.reg_write := '0'; end if;
                     when others =>
                         c.alu_op := ALU_ADD;
                         if op = OP_IADD then
+                            -- IADD uses a signed immediate. Ignore Rb to avoid a false stall.
                             c.read_b := '0';
                             c.b_sel := "01";
                             c.imm_sign := '1';
@@ -86,6 +93,7 @@ begin
                 if op = OP_POP then c.sp_op := "10";
                 else c.read_a := '1';
                 end if;
+            -- Decode selects the branch type. EX2 checks the flags.
             when OP_JZ => c.branch := "001";
             when OP_JN => c.branch := "010";
             when OP_JC => c.branch := "011";

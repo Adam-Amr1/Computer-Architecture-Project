@@ -32,6 +32,7 @@ architecture rtl of datapath is
     signal a, b, immediate, alu_b, result : word_t;
     signal current, shadow, computed : flags_t;
 begin
+    -- Send the two source register numbers to the register file.
     ra <= if_id.ir(23 downto 21);
     rb <= if_id.ir(20 downto 18);
     rf_addr_a <= ra;
@@ -42,11 +43,14 @@ begin
     ccr <= current;
 
     decode_op : entity work.decoder port map (if_id.ir(31 downto 27), d);
+    -- Forward newer values to EX1 and stall Decode if a load is still pending.
     hazards : entity work.data_hazards
         port map (d, ra, rb, x, y, ex2_mem, mem_wb, blocked, a, b);
 
+    -- FFFF means -1 for IADD and 65535 for LDM.
     immediate <= std_logic_vector(resize(signed(x.imm), 32))
                  when x.ctrl.imm_sign = '1' else x"0000" & x.imm;
+    -- Select B from a register, an immediate, constant 1 or the input port.
     with x.ctrl.b_sel select alu_b <=
         immediate when "01", x"00000001" when "10",
         in_port when "11", b when others;
@@ -69,6 +73,7 @@ begin
                 x.npc <= if_id.npc;
                 x.imm <= if_id.ir(15 downto 0);
                 x.rd <= if_id.ir(26 downto 24);
+                -- Keep the register numbers so forwarding can match later writes.
                 x.ra <= ra;
                 x.rb <= rb;
             end if;
@@ -90,6 +95,7 @@ begin
                 -- SWAP writes A to Rd and the old B value to Ra.
                 y.rd2 <= x.ra;
                 y.imm <= x.imm;
+                -- CALL and interrupts save the return address. Stores use the data in B.
                 if x.ctrl.d2_sel = '1' then y.d2 <= x.npc;
                 else y.d2 <= b;
                 end if;
@@ -104,12 +110,15 @@ begin
             if rst = '1' then
                 current <= "000";
                 shadow <= "000";
+            -- RTI restores the flags saved when the interrupt began.
             elsif flag_restore = '1' then
                 current <= shadow;
             elsif flag_clear /= "000" then
+                -- A taken conditional branch clears only the flag it tested.
                 current <= current and not flag_clear;
             elsif flag_save = '1' then
                 shadow <= current;
+            -- A discarded instruction must leave the flags unchanged.
             elsif flag_kill = '0' and flush_ex1_ex2 = '0' then
                 -- Only the low five shift bits count. A zero shift preserves C.
                 mask := x.ctrl.flag_en;
@@ -120,6 +129,7 @@ begin
                 if x.ctrl.set_c = '1' then
                     current(2) <= '1';
                 else
+                    -- Each mask bit selects the new flag (1) or keeps the old flag (0).
                     current <= (current and not mask) or (computed and mask);
                 end if;
             end if;
