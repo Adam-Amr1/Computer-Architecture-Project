@@ -1,0 +1,33 @@
+.org 0
+40
+80
+90
+A0
+.org 40
+LDM R0,ABCD
+LDM R1,1001
+STD R0,FF0(R1)    # address FF1 after wrapping
+LDD R2,FF0(R1)
+PUSH R2
+CALL 60
+POP R3
+SETC
+INT 0
+INT 1
+OUT R3
+HLT
+.org 60
+INC R4
+RET
+PUSH R0           # must be killed by RET
+.org 80
+INC R7
+RTI
+.org 90
+INC R5
+RTI
+STD R5,FF0(R1)
+.org A0
+INC R6
+RTI
+PUSH R6

@@ -1,0 +1,10 @@
+.org 0
+10
+.org 10
+LDM R1,100
+IN R2
+STD R2,4(R1)
+LDD R3,4(R1)
+ADD R4,R3,R3
+OUT R4
+HLT
