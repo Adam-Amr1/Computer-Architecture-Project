@@ -13,9 +13,21 @@ entity alu is
 end entity;
 
 architecture rtl of alu is
+    -- Reversing the wires before and after a left shift gives a right shift.
+    function reverse_bits(v : word_t) return word_t is
+        variable r : word_t;
+    begin
+        for i in v'range loop
+            r(i) := v(31 - i);
+        end loop;
+        return r;
+    end function;
 begin
     -- The result follows the inputs. The datapath stores it on the clock edge.
     process(op, a, b)
+        variable rhs : word_t;
+        variable sub : std_logic;
+        variable sum : unsigned(33 downto 0);
         variable wide : unsigned(32 downto 0);
         variable n : natural range 0 to 31;
         variable r : word_t;
@@ -26,30 +38,27 @@ begin
         r := a;
         case op is
             when ALU_ADD | ALU_SUB =>
-                if op = ALU_ADD then
-                    -- Bit 32 catches carry. The low 32 bits go to the result.
-                    wide := resize(unsigned(a), 33) + unsigned(b);
-                else
-                    -- Zero-extended subtraction gives bit 32 = unsigned borrow.
-                    wide := resize(unsigned(a), 33) - unsigned(b);
+                -- Subtract as A + not B + 1. The two low bits supply carry-in.
+                sub := '0';
+                rhs := b;
+                if op = ALU_SUB then
+                    sub := '1';
+                    rhs := not b;
                 end if;
-                carry := wide(32);
-                r := std_logic_vector(wide(31 downto 0));
+                sum := unsigned('0' & a & sub) + unsigned('0' & rhs & sub);
+                r := std_logic_vector(sum(32 downto 1));
+                -- Subtraction reports borrow, the inverse of carry-out.
+                carry := sum(33) xor sub;
             when ALU_AND => r := a and b;
             when ALU_NOT => r := not a;
-            when ALU_SHL =>
-                -- The low five bits select 0 to 31 places. A count of 32 acts like 0.
+            when ALU_SHL | ALU_SHR =>
+                -- Both directions use one shifter. Bit 32 catches the last bit out.
                 n := to_integer(unsigned(b(4 downto 0)));
-                -- The extra bit on the left catches the last bit shifted out.
-                wide := shift_left(unsigned('0' & a), n);
-                r := std_logic_vector(wide(31 downto 0));
+                if op = ALU_SHR then r := reverse_bits(a); end if;
+                wide := shift_left(unsigned('0' & r), n);
                 carry := wide(32);
-            when ALU_SHR =>
-                n := to_integer(unsigned(b(4 downto 0)));
-                -- For a right shift, catch the last bit on the right instead.
-                wide := shift_right(unsigned(a & '0'), n);
-                r := std_logic_vector(wide(32 downto 1));
-                carry := wide(0);
+                r := std_logic_vector(wide(31 downto 0));
+                if op = ALU_SHR then r := reverse_bits(r); end if;
             when ALU_PASS_B => r := b;
             when others => null;
         end case;
