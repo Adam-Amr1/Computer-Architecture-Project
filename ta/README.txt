@@ -1,5 +1,4 @@
 Team 8 | Official test rehearsal
-Open ArchFinal.mpf in ModelSim. Run one command at a time from the project root.
 do ta/run_test.do T01
 do ta/run_test.do T02
 do ta/run_test.do T03
@@ -22,7 +21,7 @@ Our CCR is CNZ and the TA headers are ZNC. All addresses and data in ASM are hex
 Check T03 and C02 in the Memory window at /cpu/core/mem/memory/ram.
 CPI uses first rising edge 35 ns as cycle 0. Read FETCH_ADDRESS = 300 at the
 sampling rising edge. Cycles = (sample ns - 35)/10. Counts exclude final HLT.
-The scripts still need testing in ModelSim. Check the first error if one appears.
+ModelSim confirmed C01, C02 and C03. See the Phase 2 report for measured CPI.
 Images assembled from the supplied programs with the project assembler.
 Example to rebuild from project root on Windows:
 py assembler/assembler.py ta/T01_alu_flags.asm -o ta/T01.mem

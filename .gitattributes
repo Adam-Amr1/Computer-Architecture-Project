@@ -1,0 +1,9 @@
+.gitattributes export-ignore
+.gitignore export-ignore
+.gitkeep export-ignore
+docs/*.md export-ignore
+docs/phase1_report.pdf export-ignore
+docs/project_specification.pdf export-ignore
+sim/README.md export-ignore
+ta/README.txt export-ignore
+ta/original_template.do export-ignore

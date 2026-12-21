@@ -43,4 +43,4 @@ address in RTL. A subsequent load sees the new word. Reset preserves RAM.
 An older MEM return must drive flush_ex2_mem to cancel the younger B access,
 SP update and EX2/MEM record. Older WB operations still commit. Both SWAP
 destinations reach the register file on the same falling edge.
-See [Member 3 tests](member3-report.md) for coverage and FPGA checks.
+See [Member 3 tests](../sim/tb/tb_member3.vhd) for coverage and FPGA checks.
