@@ -52,7 +52,7 @@ begin
             when OP_MOV | OP_SWAP =>
                 c.read_a := '1';
                 c.reg_write := '1';
-                -- SWAP needs two writes so both registers change together.
+                -- SWAP forwards both results and exchanges the register names at WB.
                 if op = OP_SWAP then
                     c.read_b := '1';
                     c.reg_write2 := '1';

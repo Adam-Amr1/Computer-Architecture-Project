@@ -65,18 +65,40 @@ begin
         assert sp = x"00001000" report "SP truncated" severity failure;
 
         wb.ctrl.reg_write <= '1';
-        wb.ctrl.reg_write2 <= '1';
+        -- Seed R7 and R0 through ordinary writes, then swap their names.
+        wb.rd <= "111";
+        wb.wb_data <= x"FFFFFFFF";
+        tick;
         wb.rd <= "000";
+        wb.wb_data <= x"11111111";
+        tick;
+        wb.ctrl.reg_write2 <= '1';
         wb.rd2 <= "111";
         wb.wb_data <= x"FFFFFFFF";
         wb.d2 <= x"11111111";
         wait for 5 ns;
         clk <= '1';
         wait for 5 ns;
-        assert a = x"00000000" and b = x"00000000" report "Early RF write" severity failure;
+        assert a = x"11111111" and b = x"FFFFFFFF" report "Early RF write" severity failure;
         clk <= '0';
         wait for 1 ns;
-        assert a = x"FFFFFFFF" and b = x"11111111" report "Dual write failed" severity failure;
+        assert a = x"FFFFFFFF" and b = x"11111111" report "SWAP failed" severity failure;
+        -- A second SWAP on the next falling edge must undo the first.
+        wb.wb_data <= x"11111111";
+        wb.d2 <= x"FFFFFFFF";
+        tick;
+        assert a = x"11111111" and b = x"FFFFFFFF" report "Repeated SWAP failed" severity failure;
+        wb.wb_data <= x"FFFFFFFF";
+        wb.d2 <= x"11111111";
+        tick;
+        wb.rd2 <= "000";
+        wb.d2 <= x"FFFFFFFF";
+        tick;
+        assert a = x"FFFFFFFF" and b = x"11111111" report "Self swap failed" severity failure;
+        wb.ctrl.reg_write2 <= '0';
+        wb.wb_data <= x"DEADBEEF";
+        tick;
+        assert a = x"DEADBEEF" and b = x"11111111" report "Write after swap failed" severity failure;
         rst <= '1';
         tick;
         assert a = x"00000000" and b = x"00000000" and sp = x"00000FFF"

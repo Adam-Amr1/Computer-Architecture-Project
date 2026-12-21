@@ -75,6 +75,7 @@ architecture rtl of cpu is
     signal load_vector, halted, fetch_block, halt_busy : std_logic;
     signal pending, active, in_flight, drain, inject, admit : std_logic;
     signal count : natural range 0 to 5;
+    signal decoded_fetch : if_id_t;
     signal op : opcode_t;
     -- Direct-mapped two-bit counters, indexed by instruction word address.
     type counter_table is array (0 to 63) of unsigned(1 downto 0);
@@ -89,7 +90,7 @@ architecture rtl of cpu is
 begin
     core : entity work.cpu_core port map (
         clk => clk, rst => rst, in_port => in_port, out_port => out_port,
-        addr_a => next_pc(11 downto 0), if_id => fetched,
+        addr_a => next_pc(11 downto 0), if_id => decoded_fetch,
         flush_id_ex1 => redirect, flush_ex1_ex2 => redirect,
         flush_ex2_mem => returning, flag_kill => redirect,
         flag_save => entry, flag_restore => restore, flag_clear => clear_mask,
@@ -163,6 +164,10 @@ begin
                   "100" when returning = '0' and taken = '1' and y.ctrl.branch = "011" else
                   "000";
 
+    -- In static mode PC already holds the return address of a valid
+    -- decoded instruction. Stalls hold PC and interrupt injection saves PC.
+    decoded_fetch.ir <= fetched.ir;
+    decoded_fetch.npc <= fetched.npc when DYNAMIC_PREDICTION else pc;
     op <= fetched.ir(31 downto 27);
     halt_busy <= '1' when op = OP_HLT or x.ctrl.halt = '1' or y.ctrl.halt = '1'
                  or halted = '1' else '0';
@@ -199,7 +204,7 @@ begin
                 next_pc <= fall_y;
             end if;
         elsif stall = '1' then
-            incoming <= fetched;
+            null;
         elsif fetch_block = '1' then
             null;
         elsif inject = '1' then
@@ -219,8 +224,12 @@ begin
     process(clk)
     begin
         if rising_edge(clk) then
-            pc <= next_pc;
-            fetched <= incoming;
+            if rst = '1' or load_vector = '1' or redirect = '1' or admit = '1' then
+                pc <= next_pc;
+            end if;
+            if stall = '0' or redirect = '1' or rst = '1' or load_vector = '1' then
+                fetched <= incoming;
+            end if;
             if rst = '1' then
                 load_vector <= '1';
                 halted <= '0';
