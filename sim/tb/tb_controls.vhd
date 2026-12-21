@@ -62,6 +62,10 @@ begin
         assert flags = "000" and x = ID_EX1_NOP and y = EX1_EX2_NOP severity failure;
         restore <= '1'; clear <= "100"; step(OP_SETC); restore <= '0';
         assert flags = "110" severity failure;
+        -- A surviving SETC sets carry after the older branch clears it.
+        step(OP_NOP);
+        assert flags = "110" severity failure;
+        -- With a NOP in EX1, only the branch clear takes effect.
         step(OP_NOP); clear <= "000";
         assert flags = "010" severity failure;
         execute(OP_JZ); assert y.ctrl.branch = "001" severity failure;
