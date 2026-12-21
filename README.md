@@ -1,6 +1,6 @@
 # Team 8 | CMPS301 | Phase 2
 
-[Phase 2 report](docs/phase2_report.pdf) · [Quartus Flow Summary](Quartus_Flow_Summary.png)
+[Phase 2 report](docs/phase2_report.pdf) · [Quartus Flow Summary](screenshots/Static.png)
 
 ## Quartus Prime Lite 16.1
 Open quartus/cpu.qpf and start compilation. The top-level entity is cpu.

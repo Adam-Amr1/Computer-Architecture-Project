@@ -7,3 +7,5 @@ docs/project_specification.pdf export-ignore
 sim/README.md export-ignore
 ta/README.txt export-ignore
 ta/original_template.do export-ignore
+
+docs/bonus_prediction.md -export-ignore

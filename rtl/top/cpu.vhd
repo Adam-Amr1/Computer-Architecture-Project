@@ -53,6 +53,7 @@ use ieee.numeric_std.all;
 use work.cpu_pkg.all;
 
 entity cpu is
+    -- Static is the ranking mode. Enable prediction for the bonus run.
     generic (DYNAMIC_PREDICTION : boolean := false);
     port (
         clk, rst, intr : in std_logic;
@@ -104,10 +105,12 @@ begin
     returning <= m.ctrl.ret_pc;
     restore <= m.ctrl.restore_ccr;
     entry <= y.ctrl.int_entry and not returning;
+    -- A conditional branch needs a flush only when the guess was wrong.
     branch_miss <= (taken xor pred_y) when
         y.ctrl.branch = "001" or y.ctrl.branch = "010" or y.ctrl.branch = "011"
         else taken;
     redirect <= returning or branch_miss or entry;
+    -- The high bit predicts taken for 10 and 11. Static mode predicts fall-through.
     predicted <= counters(to_integer(unsigned(pc(5 downto 0))))(1)
         when DYNAMIC_PREDICTION and conditional_op(q_a(31 downto 27))
         and not is_x(pc(5 downto 0)) else '0';
@@ -126,8 +129,10 @@ begin
             else
                 if DYNAMIC_PREDICTION and returning = '0' and
                    (y.ctrl.branch = "001" or y.ctrl.branch = "010" or y.ctrl.branch = "011") then
+                    -- The saved fall-through address is the branch address plus one.
                     branch_pc := unsigned(fall_y) - 1;
                     idx := to_integer(branch_pc(5 downto 0));
+                    -- Stop at 11 or 00 so a strong prediction cannot wrap around.
                     if taken = '1' and counters(idx) /= "11" then
                         counters(idx) <= counters(idx) + 1;
                     elsif taken = '0' and counters(idx) /= "00" then
@@ -190,6 +195,7 @@ begin
             if taken = '1' then
                 next_pc <= x"0000" & y.imm;
             else
+                -- We guessed taken. Resume at the instruction after the branch.
                 next_pc <= fall_y;
             end if;
         elsif stall = '1' then
@@ -200,6 +206,7 @@ begin
             incoming <= (OP_INTR & "000" & x"000000", pc);
         elsif drain = '0' and in_flight = '0' then
             incoming <= (q_a, sequential);
+            -- Use the target in the fetched instruction without waiting for EX2.
             if predicted = '1' then
                 next_pc <= x"0000" & q_a(15 downto 0);
             else
