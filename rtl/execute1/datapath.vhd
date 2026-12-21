@@ -113,24 +113,23 @@ begin
             -- RTI restores the flags saved when the interrupt began.
             elsif flag_restore = '1' then
                 current <= shadow;
-            elsif flag_clear /= "000" then
-                -- A taken conditional branch clears only the flag it tested.
-                current <= current and not flag_clear;
             elsif flag_save = '1' then
                 shadow <= current;
-            -- A discarded instruction must leave the flags unchanged.
-            elsif flag_kill = '0' and flush_ex1_ex2 = '0' then
-                -- Only the low five shift bits count. A zero shift preserves C.
+            else
+                -- Clear an older branch's tested flag before applying a
+                -- surviving younger EX1 instruction's flag updates.
                 mask := x.ctrl.flag_en;
                 if (x.ctrl.alu_op = ALU_SHL or x.ctrl.alu_op = ALU_SHR)
                    and x.imm(4 downto 0) = "00000" then
                     mask(2) := '0';
                 end if;
-                if x.ctrl.set_c = '1' then
-                    current(2) <= '1';
+                if flag_kill = '1' or flush_ex1_ex2 = '1' then
+                    current <= current and not flag_clear;
+                elsif x.ctrl.set_c = '1' then
+                    current <= (current and not flag_clear) or "100";
                 else
-                    -- Each mask bit selects the new flag (1) or keeps the old flag (0).
-                    current <= (current and not mask) or (computed and mask);
+                    current <= ((current and not flag_clear) and not mask)
+                               or (computed and mask);
                 end if;
             end if;
         end if;

@@ -33,3 +33,7 @@ Rebuild a memory image from the project root using Python 3
 
 For another program, assemble it to a new .mem file and adapt a copy of
 ta/manual.do to select that image and its required input and run time.
+
+## Optional dynamic prediction
+
+The default remains static. See [bonus instructions](bonus/README.md) and [measured results](docs/bonus_prediction.md). The Phase 2 report includes the bonus comparison in section 4.
