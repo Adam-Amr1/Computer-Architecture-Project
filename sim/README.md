@@ -46,7 +46,7 @@ Use `do sim/do/run.do custom.mem 0` for a straight-line image ending in HLT
 without final state comparisons. For checked runs, inspect the Transcript for
 assertion failures and the matching PASS message. The expected messages for
 the last three cases are `PASS datapath datapath.mem stalls=5`, `PASS controls`
-and `PASS hazards`. See [test evidence](../docs/member2-report.md).
+and `PASS hazards`. See [test evidence](../docs/modelsim-results.md).
 The integrated regression includes the controls and hazards benches.
 
 ## CPU integration

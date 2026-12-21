@@ -18,7 +18,7 @@ Quartus Prime Lite 16.1.0 Build 196, device 5CSEMA5F31C6, top level cpu. The suc
 
 ## Earlier ModelSim results (internal programs, HLT included)
 
-See the [corrected run summary](modelsim-results.md) for every case. The two TA programs total 24 cycles for 24 instructions. The [older transcript](modelsim-regression.log) uses IF/ID admission and overcounts by one cycle. Use the corrected RAM fetch counts below.
+See the [corrected run summary](modelsim-results.md) for every case. The two TA programs total 24 cycles for 24 instructions. The older transcript uses IF/ID admission and overcounts by one cycle. Use the corrected RAM fetch counts below.
 
 | Program | First edge | HLT fetch | Cycles | Instructions | CPI |
 |---|---:|---:|---:|---:|---:|
@@ -38,5 +38,5 @@ Record tool versions, commands, configuration, waveform and Flow Summary evidenc
 ## Earlier isolated Member 3 simulation
 
 ModelSim 10.5b on 2026-12-17 measured 0, 0, 5 and 2 data stalls for test1,
-test2, datapath and stack respectively. The [test driver](member3-report.md)
+test2, datapath and stack respectively. The [test driver](../sim/tb/tb_member3.vhd)
 substitutes for fetch, so these isolated runs alone cannot measure CPU CPI.
