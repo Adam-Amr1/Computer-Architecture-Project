@@ -1,6 +1,6 @@
 # Team 8 | CMPS301 | Phase 2
 
-[Phase 2 report](docs/phase2_report.pdf) · [Quartus Flow Summary](Quartus_Flow_Summary.png)
+[Phase 2 report](docs/phase2_report.pdf) · [Quartus Flow Summary](screenshots/Static.png)
 
 ## Quartus Prime Lite 16.1
 Open quartus/cpu.qpf and start compilation. The top-level entity is cpu.
@@ -33,3 +33,7 @@ Rebuild a memory image from the project root using Python 3
 
 For another program, assemble it to a new .mem file and adapt a copy of
 ta/manual.do to select that image and its required input and run time.
+
+## Optional dynamic prediction
+
+The default remains static. See [bonus instructions](bonus/README.md) and [measured results](docs/bonus_prediction.md). The Phase 2 report includes the bonus comparison in section 4.

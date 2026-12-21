@@ -53,6 +53,8 @@ use ieee.numeric_std.all;
 use work.cpu_pkg.all;
 
 entity cpu is
+    -- Static is the ranking mode. Enable prediction for the bonus run.
+    generic (DYNAMIC_PREDICTION : boolean := false);
     port (
         clk, rst, intr : in std_logic;
         in_port : in word_t;
@@ -74,6 +76,16 @@ architecture rtl of cpu is
     signal pending, active, in_flight, drain, inject, admit : std_logic;
     signal count : natural range 0 to 5;
     signal op : opcode_t;
+    -- Direct-mapped two-bit counters, indexed by instruction word address.
+    type counter_table is array (0 to 63) of unsigned(1 downto 0);
+    signal counters : counter_table := (others => "01");
+    signal predicted, pred_id, pred_x, pred_y : std_logic;
+    signal fall_id, fall_x, fall_y : word_t;
+    signal branch_miss : std_logic;
+    function conditional_op(o : opcode_t) return boolean is
+    begin
+        return o = OP_JZ or o = OP_JN or o = OP_JC;
+    end function;
 begin
     core : entity work.cpu_core port map (
         clk => clk, rst => rst, in_port => in_port, out_port => out_port,
@@ -93,7 +105,59 @@ begin
     returning <= m.ctrl.ret_pc;
     restore <= m.ctrl.restore_ccr;
     entry <= y.ctrl.int_entry and not returning;
-    redirect <= returning or taken or entry;
+    -- A conditional branch needs a flush only when the guess was wrong.
+    branch_miss <= (taken xor pred_y) when
+        y.ctrl.branch = "001" or y.ctrl.branch = "010" or y.ctrl.branch = "011"
+        else taken;
+    redirect <= returning or branch_miss or entry;
+    -- The high bit predicts taken for 10 and 11. Static mode predicts fall-through.
+    predicted <= counters(to_integer(unsigned(pc(5 downto 0))))(1)
+        when DYNAMIC_PREDICTION and conditional_op(q_a(31 downto 27))
+        and not is_x(pc(5 downto 0)) else '0';
+
+    -- Tags follow the same holds and flushes as IF/ID, ID/EX1 and EX1/EX2.
+    process(clk)
+        variable idx : integer range 0 to 63;
+        variable branch_pc : unsigned(31 downto 0);
+    begin
+        if rising_edge(clk) then
+            if rst = '1' then
+                counters <= (others => "01");
+                pred_id <= '0'; pred_x <= '0'; pred_y <= '0';
+                fall_id <= (others => '0'); fall_x <= (others => '0');
+                fall_y <= (others => '0');
+            else
+                if DYNAMIC_PREDICTION and returning = '0' and
+                   (y.ctrl.branch = "001" or y.ctrl.branch = "010" or y.ctrl.branch = "011") then
+                    -- The saved fall-through address is the branch address plus one.
+                    branch_pc := unsigned(fall_y) - 1;
+                    idx := to_integer(branch_pc(5 downto 0));
+                    -- Stop at 11 or 00 so a strong prediction cannot wrap around.
+                    if taken = '1' and counters(idx) /= "11" then
+                        counters(idx) <= counters(idx) + 1;
+                    elsif taken = '0' and counters(idx) /= "00" then
+                        counters(idx) <= counters(idx) - 1;
+                    end if;
+                end if;
+                if redirect = '1' or load_vector = '1' then
+                    pred_id <= '0'; fall_id <= (others => '0');
+                elsif stall = '0' then
+                    pred_id <= predicted and admit;
+                    fall_id <= std_logic_vector(unsigned(pc) + 1);
+                end if;
+                if redirect = '1' or stall = '1' then
+                    pred_x <= '0'; fall_x <= (others => '0');
+                else
+                    pred_x <= pred_id; fall_x <= fall_id;
+                end if;
+                if redirect = '1' then
+                    pred_y <= '0'; fall_y <= (others => '0');
+                else
+                    pred_y <= pred_x; fall_y <= fall_x;
+                end if;
+            end if;
+        end if;
+    end process;
     clear_mask <= "001" when returning = '0' and taken = '1' and y.ctrl.branch = "001" else
                   "010" when returning = '0' and taken = '1' and y.ctrl.branch = "010" else
                   "100" when returning = '0' and taken = '1' and y.ctrl.branch = "011" else
@@ -112,7 +176,7 @@ begin
 
     -- RAM A samples next_pc on the same edge that registers pc and IF/ID.
     process(rst, load_vector, returning, entry, taken, stall, fetch_block,
-            inject, drain, in_flight, pc, q_a, q_b, vector_addr, y, fetched)
+            inject, drain, in_flight, pc, q_a, q_b, vector_addr, y, fetched, predicted, pred_y, fall_y, branch_miss)
         variable sequential : word_t;
     begin
         sequential := std_logic_vector(unsigned(pc) + 1);
@@ -127,8 +191,13 @@ begin
             next_pc <= q_b;
         elsif entry = '1' then
             next_pc <= x"00000" & vector_addr;
-        elsif taken = '1' then
-            next_pc <= x"0000" & y.imm;
+        elsif branch_miss = '1' then
+            if taken = '1' then
+                next_pc <= x"0000" & y.imm;
+            else
+                -- We guessed taken. Resume at the instruction after the branch.
+                next_pc <= fall_y;
+            end if;
         elsif stall = '1' then
             incoming <= fetched;
         elsif fetch_block = '1' then
@@ -137,7 +206,12 @@ begin
             incoming <= (OP_INTR & "000" & x"000000", pc);
         elsif drain = '0' and in_flight = '0' then
             incoming <= (q_a, sequential);
-            next_pc <= sequential;
+            -- Use the target in the fetched instruction without waiting for EX2.
+            if predicted = '1' then
+                next_pc <= x"0000" & q_a(15 downto 0);
+            else
+                next_pc <= sequential;
+            end if;
             admit <= '1';
         end if;
     end process;
